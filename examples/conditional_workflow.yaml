@@ -1,0 +1,63 @@
+workflow:
+  name: conditional-example
+  description: Workflow with conditional branching
+
+  nodes:
+    - id: fetch_user
+      type: http_request
+      config:
+        url: "https://api.github.com/users/torvalds"
+        method: GET
+
+    - id: check_followers
+      type: conditional
+      config:
+        condition_type: greater_than
+        field: data.followers
+        value: 100000
+      inputs:
+        - from: fetch_user.data
+
+    - id: popular_user
+      type: transform
+      config:
+        operation: passthrough
+      inputs:
+        - from: fetch_user.data
+
+    - id: unknown_user
+      type: transform
+      config:
+        operation: passthrough
+      inputs:
+        - from: fetch_user.data
+
+    - id: save_popular
+      type: file_io
+      config:
+        operation: write
+        path: "./popular_result.json"
+      inputs:
+        - from: popular_user
+
+    - id: save_unknown
+      type: file_io
+      config:
+        operation: write
+        path: "./unknown_result.json"
+      inputs:
+        - from: unknown_user
+
+  edges:
+    - from: fetch_user
+      to: check_followers
+    - from: check_followers
+      to: popular_user
+      branch: "true"
+    - from: check_followers
+      to: unknown_user
+      branch: "false"
+    - from: popular_user
+      to: save_popular
+    - from: unknown_user
+      to: save_unknown

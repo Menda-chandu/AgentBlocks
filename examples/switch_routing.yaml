@@ -1,0 +1,44 @@
+workflow:
+  name: switch-routing
+  description: Fetch an API and route based on status code using switch
+
+  nodes:
+    - id: fetch
+      type: http_request
+      config:
+        url: "https://api.github.com/users/torvalds"
+        method: GET
+
+    - id: route
+      type: switch
+      config:
+        field: status_code
+        cases:
+          "200": ok
+          "404": not_found
+          "403": forbidden
+        default: error
+      inputs:
+        - from: fetch.data
+
+    - id: handle_ok
+      type: text_processor
+      config:
+        operation: upper
+      inputs:
+        - from: fetch.data
+
+    - id: handle_error
+      type: template
+      config:
+        template: "Error: request failed"
+
+  edges:
+    - from: fetch
+      to: route
+    - from: route
+      to: handle_ok
+      branch: "ok"
+    - from: route
+      to: handle_error
+      branch: "error"

@@ -1,0 +1,66 @@
+workflow:
+  name: parallel-example
+  description: Workflow demonstrating parallel execution
+  
+  nodes:
+    # These three nodes can run in parallel (no dependencies)
+    - id: fetch_github
+      type: http_request
+      config:
+        url: "https://api.github.com/users/github"
+        method: GET
+      outputs:
+        - name: data
+          type: object
+    
+    - id: fetch_torvalds
+      type: http_request
+      config:
+        url: "https://api.github.com/users/torvalds"
+        method: GET
+      outputs:
+        - name: data
+          type: object
+    
+    - id: fetch_google
+      type: http_request
+      config:
+        url: "https://api.github.com/users/google"
+        method: GET
+      outputs:
+        - name: data
+          type: object
+    
+    # This node depends on all three above (runs after they complete)
+    - id: combine_results
+      type: transform
+      config:
+        operation: passthrough
+      inputs:
+        - from: fetch_github.data
+        - from: fetch_torvalds.data
+        - from: fetch_google.data
+      outputs:
+        - name: combined
+          type: object
+    
+    - id: save_combined
+      type: file_io
+      config:
+        operation: write
+        path: "./parallel_results.json"
+      inputs:
+        - from: combine_results
+      outputs:
+        - name: path
+          type: string
+  
+  edges:
+    - from: fetch_github
+      to: combine_results
+    - from: fetch_torvalds
+      to: combine_results
+    - from: fetch_google
+      to: combine_results
+    - from: combine_results
+      to: save_combined

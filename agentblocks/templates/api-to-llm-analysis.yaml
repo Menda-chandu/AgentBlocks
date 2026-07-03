@@ -1,0 +1,44 @@
+workflow:
+  name: api-to-llm-analysis
+  description: Fetch data from API and analyze with LLM
+  
+  nodes:
+    - id: fetch_data
+      type: http_request
+      config:
+        url: "https://api.example.com/data"
+        method: GET
+        headers:
+          Authorization: "Bearer YOUR_API_KEY"
+      outputs:
+        - name: data
+          type: object
+    
+    - id: analyze_with_llm
+      type: llm_call
+      config:
+        provider: openai
+        model: gpt-4
+        prompt: "Analyze this data and provide insights: {{fetch_data.data}}"
+      inputs:
+        - from: fetch_data.data
+      outputs:
+        - name: response
+          type: string
+    
+    - id: save_analysis
+      type: file_io
+      config:
+        operation: write
+        path: "./analysis_result.txt"
+      inputs:
+        - from: analyze_with_llm.response
+      outputs:
+        - name: path
+          type: string
+  
+  edges:
+    - from: fetch_data
+      to: analyze_with_llm
+    - from: analyze_with_llm
+      to: save_analysis

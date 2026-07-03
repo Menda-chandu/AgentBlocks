@@ -1,0 +1,1423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentBlocks</title>
+<link rel="stylesheet" href="/design.css">
+<style>
+/* =================================================================
+   index.html — page-specific chrome only.
+   Tokens, primitives, buttons, forms, cards all live in design.css.
+   ================================================================= */
+
+/* ─── App shell ────────────────────────────────────────────────── */
+.shell { display: flex; min-height: 100vh; background: var(--ink-1); }
+
+nav.side {
+  width: 220px;
+  background: var(--ink-1);
+  border-right: 1px solid var(--rule);
+  padding: 24px 0 16px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 9;
+}
+nav.side .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px 28px;
+  font: 600 15px/1 'IBM Plex Sans', sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+nav.side .brand .mark {
+  width: 10px; height: 10px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+nav.side a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 24px;
+  margin: 1px 0;
+  color: var(--text-mute);
+  font: 500 13px/1.2 'IBM Plex Sans', sans-serif;
+  border: 0;
+  border-left: 2px solid transparent;
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+}
+nav.side a:hover { background: var(--ink-2); color: var(--text); border-bottom-color: transparent; }
+nav.side a.active {
+  color: var(--text);
+  background: var(--ink-2);
+  border-left-color: var(--accent);
+}
+nav.side a .glyph {
+  display: inline-block;
+  width: 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--text-faint);
+  text-align: center;
+}
+nav.side a.active .glyph { color: var(--accent); }
+
+nav.side .spacer { flex: 1; }
+nav.side .footer {
+  padding: 16px 24px 4px;
+  border-top: 1px solid var(--rule);
+  margin: 16px 0 0;
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-faint);
+}
+
+main {
+  margin-left: 220px;
+  flex: 1;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ─── Page header — common to non-dashboard pages ─────────────── */
+.page-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 20px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--rule);
+}
+.page-head h1 { font: var(--t-h1); letter-spacing: -0.01em; }
+.page-head .sub {
+  font-family: 'IBM Plex Sans';
+  font-size: 13px;
+  color: var(--text-mute);
+  max-width: 520px;
+  text-align: right;
+  line-height: 1.5;
+}
+
+/* ─── Dashboard / hero ─────────────────────────────────────────── */
+.hero {
+  padding: clamp(56px, 9vw, 96px) clamp(24px, 6vw, 80px) clamp(32px, 5vw, 56px);
+  position: relative;
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+  background:
+    linear-gradient(transparent 95%, var(--rule-soft) 95%) 0 0/8.333% 100%,
+    var(--ink-1);
+  background-blend-mode: normal;
+}
+.hero::before {
+  /* Faint blueprint baseline grid — 12 cols at 4% */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(to right, rgba(168,155,134,0.04) 0, rgba(168,155,134,0.04) 1px, transparent 1px, transparent 8.333%);
+  pointer-events: none;
+}
+.hero .kicker {
+  grid-column: 2 / span 6;
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.hero h1 {
+  grid-column: 2 / span 7;
+  font: var(--t-hero);
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-size: clamp(32px, 5.2vw, 52px);
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--text-mute);
+  font-weight: 400;
+}
+.hero .lede {
+  grid-column: 2 / span 6;
+  font-family: 'IBM Plex Sans';
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text-mute);
+  margin-top: 16px;
+  font-weight: 400;
+}
+.hero .cta {
+  grid-column: 2 / span 4;
+  margin-top: 28px;
+  display: flex;
+  gap: 8px;
+}
+.hero .meta-tag {
+  grid-column: 9 / span 3;
+  align-self: end;
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text-faint);
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hero .meta-tag span:first-child { color: var(--text-mute); }
+
+/* ─── Path cards: "Get started" trio ──────────────────────────── */
+.paths {
+  padding: clamp(32px, 5vw, 56px) clamp(24px, 6vw, 80px);
+  border-bottom: 1px solid var(--rule);
+}
+.paths .label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.paths h2 { font: var(--t-h2); }
+.paths .grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+}
+.path {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 24px 24px 20px;
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  text-decoration: none;
+  min-height: 220px;
+}
+.path:hover { background: var(--ink-3); border-color: var(--text-faint); color: var(--text); }
+.path:hover h3, a.path:hover { text-decoration: none; }
+.path .num {
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--accent);
+}
+.path h3 {
+  font: var(--t-h3);
+  font-size: 19px;
+  font-family: 'IBM Plex Sans';
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 4px;
+}
+.path p {
+  font-family: 'IBM Plex Sans';
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-mute);
+  flex: 1;
+}
+.path .tag {
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-faint);
+}
+
+/* ─── Recent runs (dashboard) ─────────────────────────────────── */
+.recent {
+  padding: clamp(32px, 5vw, 56px) clamp(24px, 6vw, 80px);
+}
+.recent h2 { font: var(--t-h2); margin-bottom: 16px; }
+
+/* ─── Run rows — used on dashboard + /history ─────────────────── */
+.run-table {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule);
+}
+.run-row {
+  display: grid;
+  grid-template-columns: 110px 1fr auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--rule-soft);
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+.run-row:hover { background: var(--ink-2); }
+.run-row .name { font: 500 14px/1.4 'IBM Plex Sans', sans-serif; color: var(--text); }
+.run-row .meta { font: var(--t-meta); text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+.run-row .stamp { font: var(--t-code); font-size: 11.5px; color: var(--text-faint); }
+.run-detail {
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--ink-deep);
+  padding: 16px 24px 20px;
+  animation: ab-fade-in 180ms ease-out;
+}
+.run-detail h4 { font: var(--t-meta); text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); margin-bottom: 8px; }
+.hist-node-row {
+  display: grid;
+  grid-template-columns: 24px auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 3px;
+  background: var(--ink-1);
+  margin-bottom: 3px;
+  font-size: 12.5px;
+}
+.hist-node-row .id { font: var(--t-code); color: var(--text); }
+.hist-node-row .type { font: var(--t-meta); text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+.hist-node-row .err { font: var(--t-code); font-size: 11px; color: var(--danger); justify-self: end; }
+
+/* ─── YAML editor (single page, full-height) ──────────────────── */
+.yaml-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.page-head-inline {
+  display: flex;
+  align-items: center;
+  margin-right: 16px;
+  padding-right: 16px;
+  border-right: 1px solid var(--rule);
+  height: 28px;
+}
+.page-head-inline h1 { font: 600 16px/1.2 'IBM Plex Sans', sans-serif; color: var(--text); margin: 0; }
+.yaml-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px clamp(24px, 6vw, 80px);
+  border-bottom: 1px solid var(--rule);
+  background: var(--ink-1);
+  flex-wrap: wrap;
+}
+.yaml-grid {
+  flex: 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 0;
+}
+.yaml-editor-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--ink-deep);
+}
+.yaml-editor-shell .panel-head {
+  padding: 9px clamp(24px, 6vw, 80px);
+  background: var(--ink-1);
+  border-bottom: 1px solid var(--rule-soft);
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-faint);
+}
+.yaml-editor-shell textarea {
+  flex: 1;
+  background: var(--ink-deep);
+  border: 0;
+  color: var(--text);
+  padding: 16px clamp(24px, 6vw, 80px);
+  font: var(--t-code);
+  font-size: 13px;
+  line-height: 1.7;
+  outline: 0;
+  resize: none;
+  min-height: 0;
+}
+.yaml-output-shell {
+  background: var(--ink-1);
+  max-height: 40vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+.yaml-output-shell .panel-head {
+  padding: 9px clamp(24px, 6vw, 80px);
+  border-bottom: 1px solid var(--rule-soft);
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-faint);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.yaml-output-shell .panel-head .caret { font-size: 10px; transition: transform var(--t-fast); }
+.yaml-output-shell.collapsed .out { display: none; }
+.yaml-output-shell.collapsed .panel-head .caret { transform: rotate(-90deg); }
+.yaml-output-shell .out {
+  padding: 14px clamp(24px, 6vw, 80px) 20px;
+  font: var(--t-code);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-mute);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Library page ─ */
+.lib-section-h {
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--text-faint);
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.lib-card {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 18px 20px 16px;
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 130px;
+}
+.lib-card:hover { background: var(--ink-3); border-color: var(--accent); }
+.lib-card .name { font: var(--t-code); font-size: 13.5px; font-weight: 500; color: var(--text); }
+.lib-card .desc {
+  font-family: 'IBM Plex Sans';
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-mute);
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.lib-card .actions {
+  display: flex;
+  gap: 12px;
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.lib-card .actions a { border: 0; color: var(--text-faint); }
+.lib-card .actions a:hover { color: var(--accent); border: 0; }
+
+/* ─── /nodes ───────────────────────────────────────────────────── */
+.nodes-layout {
+  display: grid;
+  grid-template-columns: 1fr 0;
+  gap: 0;
+  transition: grid-template-columns var(--t-med) var(--ease-pop);
+}
+.nodes-layout.is-open { grid-template-columns: 1fr 420px; }
+.nodes-grid-host { padding-right: 0; }
+.nodes-layout.is-open .nodes-grid-host { padding-right: 24px; }
+.node-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.node-card {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.node-card:hover { background: var(--ink-3); }
+.node-card.is-active { border-color: var(--accent); }
+.node-card .head { display: flex; align-items: center; gap: 8px; }
+.node-card .pname { font: var(--t-code); font-size: 13px; font-weight: 500; color: var(--text); }
+.node-card .pcat { font: var(--t-meta); text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); margin-left: auto; }
+.node-card .pdesc {
+  font-family: 'IBM Plex Sans';
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-mute);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.node-detail {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 22px;
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100vh - 96px);
+  overflow: auto;
+  animation: ab-pop-in var(--t-med) var(--ease-pop);
+}
+.node-detail .nd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule-soft);
+  margin-bottom: 14px;
+}
+.node-detail .nd-head h3 {
+  font: var(--t-code);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+.node-detail .nd-head .close {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--text-faint);
+}
+.node-detail .nd-head .close:hover { color: var(--accent); }
+.node-detail h4 {
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-faint);
+  margin: 18px 0 8px;
+}
+.node-detail h4:first-child { margin-top: 0; }
+.node-detail .desc {
+  font-family: 'IBM Plex Sans';
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-mute);
+  margin-bottom: 4px;
+}
+.node-detail .schema {
+  display: flex;
+  flex-direction: column;
+}
+.node-detail .schema .row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dotted var(--rule-soft);
+}
+.node-detail .schema .row .k { font: var(--t-code); font-size: 12px; color: var(--text); }
+.node-detail .schema .row .leader { flex: 1; border-bottom: 1px dotted var(--rule); align-self: end; margin-bottom: 5px; }
+.node-detail .schema .row .v { font: var(--t-code); font-size: 11.5px; color: var(--text-mute); }
+.node-detail .schema .row .req { font: var(--t-meta); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+.node-detail .schema .row .opt { font: var(--t-meta); text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); }
+.node-detail pre {
+  background: var(--ink-deep);
+  border: 1px solid var(--rule-soft);
+  border-radius: 4px;
+  padding: 12px 14px;
+  font: var(--t-code);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-mute);
+  overflow-x: auto;
+}
+.node-detail .next { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* ─── /agents ─────────────────────────────────────────────────── */
+.agent-builder {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.ab-list {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 16px;
+  position: sticky;
+  top: 24px;
+}
+.ab-list .listrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background var(--t-fast);
+  margin: 1px 0;
+}
+.ab-list .listrow:hover { background: var(--ink-3); }
+.ab-list .listrow.is-preset { opacity: .65; cursor: default; }
+.ab-list .listrow.is-preset:hover { background: transparent; }
+.ab-list .listrow .name { font: var(--t-code); font-size: 12.5px; color: var(--text); flex: 1; }
+.ab-list .listrow .hint { font: var(--t-meta); text-transform: uppercase; letter-spacing: .06em; color: var(--text-faint); }
+
+.ab-form-card {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  padding: 26px 28px 22px;
+  position: relative;
+}
+.ab-form-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.ab-form-head h3 { font: var(--t-h2); font-family: 'IBM Plex Sans'; font-size: 20px; }
+.ab-form-head .sub { font-family: 'IBM Plex Sans'; font-size: 13px; color: var(--text-mute); }
+.ab-form-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 24px -28px -22px;
+  padding: 14px 28px;
+  background: var(--ink-2);
+  border-top: 1px solid var(--rule-soft);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Tools as ab-card-style picks */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+}
+.tool-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--ink-deep);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.tool-pick:hover { border-color: var(--rule); }
+.tool-pick.on { border-color: var(--accent); background: var(--accent-soft); }
+.tool-pick input { margin-top: 2px; cursor: pointer; accent-color: var(--accent); }
+.tool-pick .tn { font: var(--t-code); font-size: 12.5px; font-weight: 500; color: var(--text); display: block; margin-bottom: 3px; }
+.tool-pick .tn .write { font: var(--t-meta); text-transform: uppercase; letter-spacing: .08em; color: var(--danger); margin-left: 6px; }
+.tool-pick .td { font-family: 'IBM Plex Sans'; font-size: 12.5px; line-height: 1.4; color: var(--text-mute); display: block; }
+.tool-pick > span:not([class]) { flex: 1; min-width: 0; }
+
+/* Schema editor — fixed grid */
+.schema-editor {
+  background: var(--ink-deep);
+  border: 1px solid var(--rule-soft);
+  border-radius: var(--r-sm);
+  padding: 12px;
+}
+.schema-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 110px auto auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.schema-row .ab-input,
+.schema-row .ab-select { padding: 5px 9px; font-size: 12px; }
+.schema-row label { white-space: nowrap; font-size: 12px; }
+.schema-row label input { accent-color: var(--accent); }
+
+/* Prompt textarea — taller */
+.ab-prompt { min-height: 220px !important; font: var(--t-code); font-size: 12.5px; line-height: 1.6; }
+
+/* ─── Generic search input on /nodes ──────────────────────────── */
+.search-input {
+  flex: 1;
+  max-width: 480px;
+  background: var(--ink-deep);
+  border: 1px solid var(--rule);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  font: var(--t-body);
+  outline: 0;
+  transition: border-color var(--t-fast);
+}
+.search-input:focus { border-color: var(--accent); }
+
+/* ─── @media ──────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  nav.side { width: 56px; padding-top: 20px; }
+  nav.side .brand span:not(.mark) { display: none; }
+  nav.side a { justify-content: center; padding: 12px; }
+  nav.side a span:not(.glyph) { display: none; }
+  nav.side .footer { display: none; }
+  main { margin-left: 56px; }
+  .hero { grid-template-columns: 1fr; }
+  .hero .kicker, .hero h1, .hero .lede, .hero .cta, .hero .meta-tag { grid-column: 1; }
+  .hero .meta-tag { text-align: left; margin-top: 24px; }
+  .paths .grid { grid-template-columns: 1fr; }
+  .agent-builder { grid-template-columns: 1fr; }
+  .ab-list { position: static; }
+  .nodes-layout.is-open { grid-template-columns: 1fr; }
+  .nodes-layout.is-open .nodes-grid-host { display: none; }
+  .run-row { grid-template-columns: 90px 1fr auto; }
+  .run-row .stamp { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="side">
+  <div class="brand">
+    <span class="mark"></span>
+    <span>AgentBlocks</span>
+  </div>
+  <a href="/" data-route="/"><span class="glyph">▤</span><span>Dashboard</span></a>
+  <a href="/visual" data-route="/visual"><span class="glyph">▣</span><span>Editor</span></a>
+  <a href="/editor" data-route="/editor"><span class="glyph">{}</span><span>YAML</span></a>
+  <a href="/library" data-route="/library"><span class="glyph">▦</span><span>Library</span></a>
+  <a href="/agents" data-route="/agents"><span class="glyph">⚛</span><span>Agents</span></a>
+  <a href="/nodes" data-route="/nodes"><span class="glyph">◉</span><span>Nodes</span></a>
+  <a href="/history" data-route="/history"><span class="glyph">◷</span><span>History</span></a>
+  <div class="spacer"></div>
+  <div class="footer">v0.5.0</div>
+</nav>
+<main id="app"></main>
+</div>
+
+<script>
+/* ============================================================
+   Vanilla JS router — hash-free, uses pushState
+   ============================================================ */
+const routes = {};
+function route(path, fn) { routes[path] = fn; }
+function navigate(path) { history.pushState(null, '', path); render(); }
+
+function render() {
+  const path = location.pathname;
+  // The standalone visual editor is its own full-page document.
+  // Hard-navigate so it claims the whole window.
+  if (path === '/visual') { window.location.assign('/visual'); return; }
+  // /workflows is an alias for /library (kept for backward-compat links).
+  let key = path;
+  if (path === '/workflows') key = '/library';
+  const fn = routes[key] || routes['/'];
+  const root = document.getElementById('app');
+  root.innerHTML = '';
+  fn(root, path);
+  document.querySelectorAll('nav.side a').forEach(a => {
+    const r = a.dataset.route;
+    a.classList.toggle('active', r === key || (r === '/library' && path === '/workflows'));
+  });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('nav.side a[data-route]');
+  if (!a) return;
+  // The /visual link goes to a real HTML page, not an SPA route.
+  if (a.dataset.route === '/visual') return;
+  e.preventDefault();
+  navigate(a.dataset.route);
+});
+window.addEventListener('popstate', render);
+
+/* ─── API helpers ─── */
+async function api(path, opts) {
+  const res = await fetch('/api' + path, opts);
+  return res.json();
+}
+async function apiPost(path, body) {
+  return api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+}
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+function statusKind(s) { return s === 'success' ? 'is-success' : s === 'failed' ? 'is-failed' : s === 'running' ? 'is-running' : 'is-skipped'; }
+
+function catColor(cat) {
+  return ({
+    network: 'var(--cat-network)',
+    ai: 'var(--cat-ai)',
+    data: 'var(--cat-data)',
+    flow: 'var(--cat-flow)',
+    system: 'var(--cat-system)',
+  })[cat] || 'var(--text-faint)';
+}
+
+function relTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const diff = (Date.now() - d.getTime()) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+  if (diff < 604800) return Math.floor(diff/86400) + 'd ago';
+  return d.toLocaleDateString();
+}
+
+/* =================================================================
+   /  Dashboard
+   ================================================================= */
+route('/', async (el) => {
+  el.innerHTML = `
+    <section class="hero">
+      <div class="kicker ab-reveal">A workflow engine for the YAML era</div>
+      <h1 class="ab-reveal" data-delay="80">Build agents, <em>orchestrate them,</em><br>and let them heal themselves.</h1>
+      <p class="lede ab-reveal" data-delay="160">A declarative engine that bridges classical orchestration and LLM agents. Drag nodes, write YAML, debug with replay, and run anywhere.</p>
+      <div class="cta ab-reveal" data-delay="220">
+        <a class="ab-btn ab-btn--primary" href="/visual">Open visual editor →</a>
+        <button class="ab-btn ab-btn--ghost" onclick="navigate('/library')">Browse examples</button>
+      </div>
+      <div class="meta-tag ab-reveal" data-delay="280">
+        <span id="hero-stat-1">— nodes</span>
+        <span id="hero-stat-2">— examples</span>
+        <span id="hero-stat-3">— recent runs</span>
+      </div>
+    </section>
+
+    <section class="paths">
+      <div class="label-row">
+        <h2>Three ways in</h2>
+        <span class="ab-meta">Pick your weapon</span>
+      </div>
+      <div class="grid">
+        <a class="path ab-reveal" data-delay="220" href="/visual">
+          <span class="num">01 — Canvas</span>
+          <h3>Drag, drop, debug</h3>
+          <p>Schema-driven inspector, color-coded sockets, run-replay animation. The fastest way to compose a workflow that touches HTTP, LLMs, and a dozen other primitives.</p>
+          <span class="tag">/visual</span>
+        </a>
+        <button class="path ab-reveal" data-delay="280" onclick="navigate('/editor')">
+          <span class="num">02 — YAML</span>
+          <h3>Hand-write the truth</h3>
+          <p>The canonical format. Type-checked, version-controlled, diffable. Validate and run without leaving the page.</p>
+          <span class="tag">/editor</span>
+        </button>
+        <button class="path ab-reveal" data-delay="340" onclick="navigate('/library')">
+          <span class="num">03 — Examples</span>
+          <h3>Start from a template</h3>
+          <p>Sixteen workflows showing parallelism, branching, loops, and self-heal. Open one, edit it, run it.</p>
+          <span class="tag">/library</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="recent">
+      <h2>Recent runs</h2>
+      <div id="recent-runs"></div>
+    </section>
+  `;
+
+  const [nodes, examples, hist] = await Promise.all([api('/nodes'), api('/examples'), api('/history?limit=8')]);
+  const okCount = hist.filter(h => h.status === 'success').length;
+  const okRate = hist.length ? Math.round((okCount / hist.length) * 100) + '% ok' : 'no runs yet';
+  document.getElementById('hero-stat-1').textContent = nodes.length + ' node types';
+  document.getElementById('hero-stat-2').textContent = examples.length + ' examples';
+  document.getElementById('hero-stat-3').textContent = hist.length + ' runs · ' + okRate;
+
+  const recent = document.getElementById('recent-runs');
+  if (hist.length === 0) {
+    recent.innerHTML = '<div class="ab-empty">No runs yet. Pick a template and execute it — every run will land here.</div>';
+  } else {
+    recent.innerHTML = '<div class="run-table">' + hist.slice(0, 5).map(h => `
+      <div class="run-row" data-id="${esc(h.execution_id)}" onclick="navigate('/history')">
+        <span class="ab-status ${statusKind(h.status)}">${esc(h.status)}</span>
+        <span class="name">${esc(h.workflow_name || '(unnamed)')}</span>
+        <span class="meta">${h.node_count} node${h.node_count === 1 ? '' : 's'}</span>
+        <span class="stamp">${relTime(h.start_time)}</span>
+      </div>`).join('') + '</div>';
+  }
+});
+
+/* =================================================================
+   /editor  YAML editor (single-page, no tabs)
+   ================================================================= */
+route('/editor', async (el) => {
+  const templates = await api('/templates');
+  el.innerHTML = `
+    <div class="yaml-pane">
+      <div class="yaml-toolbar">
+        <div class="page-head-inline">
+          <h1 class="ab-h2">YAML editor</h1>
+        </div>
+        <select id="tpl" class="ab-select" style="max-width:240px">
+          <option value="">Load template…</option>
+          ${templates.map(t => `<option value="${esc(t.name)}">${esc(t.name)}</option>`).join('')}
+        </select>
+        <span id="ed-status"></span>
+        <span class="ab-spacer"></span>
+        <button class="ab-btn ab-btn--ghost" onclick="ed_validate()">✓ Validate</button>
+        <button class="ab-btn ab-btn--ghost" onclick="ed_save()">💾 Save</button>
+        <button class="ab-btn ab-btn--primary" onclick="ed_run()">▶ Run</button>
+      </div>
+      <div class="yaml-grid">
+        <div class="yaml-editor-shell">
+          <div class="panel-head">workflow.yaml</div>
+          <textarea id="yaml" spellcheck="false">workflow:
+  name: example
+  inputs:
+    - name: username
+      type: string
+      default: torvalds
+  nodes:
+    - id: fetch
+      type: http_request
+      config:
+        url: "https://api.github.com/users/{{inputs.username}}"
+        method: GET
+    - id: report
+      type: template
+      config:
+        template: "{{ data.name }} has {{ data.followers }} followers"
+      inputs:
+        - from: fetch.data
+  edges:
+    - from: fetch
+      to: report</textarea>
+        </div>
+        <div class="yaml-output-shell collapsed" id="out-shell">
+          <div class="panel-head" onclick="document.getElementById('out-shell').classList.toggle('collapsed')">
+            <span class="caret">▾</span>
+            <span>Output</span>
+          </div>
+          <div class="out" id="ed-output">Run the workflow to see results.</div>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('tpl').addEventListener('change', (ev) => {
+    const name = ev.target.value;
+    if (!name) return;
+    const t = templates.find(x => x.name === name);
+    if (t) document.getElementById('yaml').value = t.content;
+  });
+
+  const stashed = sessionStorage.getItem('ab_load_yaml');
+  if (stashed) {
+    document.getElementById('yaml').value = stashed;
+    sessionStorage.removeItem('ab_load_yaml');
+  }
+});
+
+/* =================================================================
+   /library  Workflow library (was /workflows)
+   ================================================================= */
+route('/library', async (el) => {
+  el.innerHTML = `
+    <div class="ab-page" style="max-width:1280px">
+      <div class="page-head">
+        <div><h1>Library</h1></div>
+        <div class="sub">Built-in examples and your saved workflows. Click any card<br>to open it in the YAML editor.</div>
+      </div>
+      <h2 class="lib-section-h">Examples</h2>
+      <div class="lib-grid" id="ex-grid">Loading…</div>
+      <h2 class="lib-section-h" style="margin-top:32px">Your saved workflows</h2>
+      <div class="lib-grid" id="user-grid">Loading…</div>
+    </div>
+  `;
+  const [examples, user] = await Promise.all([api('/examples'), api('/workflows')]);
+  document.getElementById('ex-grid').innerHTML = examples.map(libCard).join('');
+  document.getElementById('user-grid').innerHTML = user.length
+    ? user.map(libCard).join('')
+    : '<div class="ab-empty">No saved workflows yet. Save one from the YAML editor and it will appear here.</div>';
+});
+
+function libCard(e) {
+  return `<div class="lib-card" onclick="loadWf('${esc(e.name)}')">
+    <div class="name">${esc(e.name)}</div>
+    <div class="desc">${esc(e.description || 'No description')}</div>
+    <div class="actions"><a>Open in YAML editor →</a></div>
+  </div>`;
+}
+
+window.loadWf = async (name) => {
+  const all = await api('/examples');
+  const ex = all.find(x => x.name === name);
+  if (ex) {
+    sessionStorage.setItem('ab_load_yaml', ex.content);
+    navigate('/editor');
+  }
+};
+
+function setEditorStatus(kind, text) {
+  const s = document.getElementById('ed-status');
+  if (!s) return;
+  s.className = 'ab-status ' + kind;
+  s.textContent = text;
+}
+
+window.ed_validate = async () => {
+  const yaml = document.getElementById('yaml').value;
+  const r = await apiPost('/validate', { yaml_content: yaml });
+  if (r.valid) setEditorStatus('is-success', 'valid');
+  else setEditorStatus('is-failed', r.detail || 'invalid');
+};
+
+window.ed_save = async () => {
+  const yaml = document.getElementById('yaml').value;
+  const name = prompt('Workflow name:');
+  if (!name) return;
+  const r = await fetch('/api/workflows/' + encodeURIComponent(name), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ content: yaml }),
+  });
+  if (r.ok) setEditorStatus('is-success', 'saved as ' + name);
+  else setEditorStatus('is-failed', 'save failed');
+};
+
+window.ed_run = async () => {
+  const out = document.getElementById('ed-output');
+  document.getElementById('out-shell').classList.remove('collapsed');
+  out.textContent = 'Running…';
+  setEditorStatus('is-running', 'running');
+  const yaml = document.getElementById('yaml').value;
+  try {
+    const r = await apiPost('/execute', { yaml_content: yaml, inputs: {} });
+    if (r.detail) {
+      out.textContent = 'Error: ' + r.detail;
+      setEditorStatus('is-failed', 'failed');
+    } else {
+      out.textContent = JSON.stringify(r, null, 2);
+      setEditorStatus('is-success', 'ran ok');
+    }
+  } catch (e) {
+    out.textContent = 'Error: ' + e.message;
+    setEditorStatus('is-failed', 'failed');
+  }
+};
+
+/* =================================================================
+   /nodes — Node catalog with side-docked detail
+   ================================================================= */
+let _activeNode = null;
+
+route('/nodes', async (el) => {
+  el.innerHTML = `
+    <div class="ab-page">
+      <div class="page-head">
+        <div>
+          <h1>Nodes</h1>
+        </div>
+        <div class="sub" id="node-sub">Loading…</div>
+      </div>
+      <div class="ab-cluster-8" style="margin-bottom:20px">
+        <input id="nq" class="search-input" placeholder="Search by name or description…" oninput="filterNodes()">
+      </div>
+      <div class="nodes-layout" id="nodes-layout">
+        <div class="nodes-grid-host">
+          <div class="node-grid" id="node-grid">Loading…</div>
+        </div>
+        <div id="node-detail-host"></div>
+      </div>
+    </div>
+  `;
+  const nodes = await api('/nodes');
+  window._nodes = nodes;
+  document.getElementById('node-sub').innerHTML = nodes.length + ' node types · click any card<br>to view its full schema and example';
+  renderNodeGrid(nodes);
+});
+
+function renderNodeGrid(nodes) {
+  document.getElementById('node-grid').innerHTML = nodes.map(n => `
+    <div class="node-card ${_activeNode === n.type ? 'is-active' : ''}" onclick="showNodeDetail('${esc(n.type)}')">
+      <div class="head">
+        <span class="ab-dot" style="background:${catColor(n.category)}"></span>
+        <span class="pname">${esc(n.type)}</span>
+        <span class="pcat">${esc(n.category || '')}</span>
+      </div>
+      <div class="pdesc">${esc(n.description || '')}</div>
+    </div>
+  `).join('');
+}
+
+window.filterNodes = () => {
+  const q = document.getElementById('nq').value.toLowerCase().trim();
+  const filtered = !q ? window._nodes : window._nodes.filter(n =>
+    n.type.toLowerCase().includes(q) ||
+    (n.description || '').toLowerCase().includes(q));
+  renderNodeGrid(filtered);
+};
+
+window.showNodeDetail = (type) => {
+  const n = window._nodes.find(x => x.type === type);
+  if (!n) return;
+  _activeNode = type;
+  renderNodeGrid(window._nodes);  // updates is-active marker
+
+  const layout = document.getElementById('nodes-layout');
+  layout.classList.add('is-open');
+
+  const schema = n.schema || {};
+  const cfg = schema.config || {};
+  const outs = schema.outputs || [];
+
+  const cfgRows = Object.entries(cfg).map(([k, v]) => {
+    const t = v.enum ? `enum (${v.enum.length})` : (v.type || 'any');
+    const reqLabel = v.optional ? '<span class="opt">optional</span>' : '<span class="req">required</span>';
+    return `<div class="row"><span class="k">${esc(k)}</span><span class="leader"></span><span class="v">${esc(t)}</span> ${reqLabel}</div>`;
+  }).join('');
+
+  const outRows = outs.map(o =>
+    `<div class="row"><span class="k">${esc(o.name)}</span><span class="leader"></span><span class="v">${esc(o.type)}</span></div>`).join('');
+
+  const nextChips = (n.common_next || []).map(t =>
+    `<span class="ab-chip is-clickable" onclick="showNodeDetail('${esc(t)}')">${esc(t)}</span>`).join('');
+
+  document.getElementById('node-detail-host').innerHTML = `
+    <div class="node-detail">
+      <div class="nd-head">
+        <span class="ab-dot" style="background:${catColor(n.category)}; width:10px; height:10px"></span>
+        <h3>${esc(n.type)}</h3>
+        <button class="close" onclick="closeNodeDetail()" title="close">✕</button>
+      </div>
+      <p class="desc">${esc(n.description || '')}</p>
+      ${cfgRows ? `<h4>Config</h4><div class="schema">${cfgRows}</div>` : ''}
+      ${outRows ? `<h4>Outputs</h4><div class="schema">${outRows}</div>` : ''}
+      ${n.example ? `<h4>Example</h4><pre>${esc(n.example)}</pre>` : ''}
+      ${nextChips ? `<h4>Common next</h4><div class="next">${nextChips}</div>` : ''}
+    </div>
+  `;
+};
+
+window.closeNodeDetail = () => {
+  _activeNode = null;
+  document.getElementById('nodes-layout').classList.remove('is-open');
+  document.getElementById('node-detail-host').innerHTML = '';
+  renderNodeGrid(window._nodes);
+};
+
+/* =================================================================
+   /history — execution history with expand-in-place rows
+   ================================================================= */
+const _expandedRuns = new Set();
+
+route('/history', async (el) => {
+  const hist = await api('/history?limit=80');
+  el.innerHTML = `
+    <div class="ab-page">
+      <div class="page-head">
+        <div><h1>History</h1></div>
+        <div class="sub">${hist.length} run${hist.length === 1 ? '' : 's'} recorded · click any row<br>for the per-node detail</div>
+      </div>
+      ${hist.length === 0
+        ? '<div class="ab-empty">No runs yet. Run a workflow from the editor to see logs here.</div>'
+        : '<div class="run-table" id="hist-list"></div>'}
+    </div>
+  `;
+  if (hist.length) renderHistList(hist);
+});
+
+function renderHistList(hist) {
+  const host = document.getElementById('hist-list');
+  if (!host) return;
+  host.innerHTML = hist.map(h => {
+    const expanded = _expandedRuns.has(h.execution_id);
+    return `
+      <div class="run-row" onclick="toggleRun('${esc(h.execution_id)}')">
+        <span class="ab-status ${statusKind(h.status)}">${esc(h.status)}</span>
+        <span class="name">${esc(h.workflow_name || '(unnamed)')}</span>
+        <span class="meta">${h.node_count} node${h.node_count === 1 ? '' : 's'}</span>
+        <span class="stamp">${relTime(h.start_time)} · ${esc(h.execution_id)}</span>
+      </div>
+      ${expanded ? `<div class="run-detail" id="rd-${esc(h.execution_id)}"><em class="ab-italic-aside">Loading…</em></div>` : ''}
+    `;
+  }).join('');
+  // Hydrate any expanded rows
+  for (const id of _expandedRuns) hydrateRunDetail(id);
+}
+
+window.toggleRun = async (id) => {
+  if (_expandedRuns.has(id)) _expandedRuns.delete(id);
+  else _expandedRuns.add(id);
+  // Re-render. We need the underlying list — refetch quickly.
+  const hist = await api('/history?limit=80');
+  renderHistList(hist);
+};
+
+async function hydrateRunDetail(id) {
+  const host = document.getElementById('rd-' + id);
+  if (!host) return;
+  const d = await api('/history/' + encodeURIComponent(id));
+  if (!d) { host.innerHTML = '<em class="ab-italic-aside">Detail unavailable.</em>'; return; }
+  host.innerHTML = `
+    <h4>${esc(d.start_time || '')} → ${esc(d.end_time || 'still running')}</h4>
+    ${(d.nodes || []).map(n => `
+      <div class="hist-node-row">
+        <span class="ab-status ${statusKind(n.status)}"></span>
+        <span class="id">${esc(n.node_id)}</span>
+        <span class="type">${esc(n.node_type)}</span>
+        ${n.error ? `<span class="err">${esc(n.error.slice(0, 80))}</span>` : ''}
+      </div>
+    `).join('')}
+  `;
+}
+
+/* =================================================================
+   /agents — Custom Agent Builder
+   ================================================================= */
+window._agentDraft = null;
+window._availableTools = [];
+
+route('/agents', async (el) => {
+  el.innerHTML = `
+    <div class="ab-page" style="max-width:1400px">
+      <div class="page-head">
+        <div><h1>Agents</h1></div>
+        <div class="sub">Pick tools, write a system prompt, declare an output schema.<br>Saved agents become first-class node types in the visual editor.</div>
+      </div>
+
+      <div class="agent-builder">
+        <aside class="ab-list">
+          <button class="ab-btn ab-btn--primary is-block" style="margin-bottom:14px" onclick="newAgent()">+ New agent</button>
+
+          <div class="ab-meta" style="padding:8px 4px 4px">Your agents</div>
+          <div id="ab-custom-list">Loading…</div>
+
+          <div class="ab-meta" style="padding:18px 4px 6px">Presets</div>
+          <div class="listrow is-preset"><span class="ab-dot" style="background:var(--cat-ai)"></span><span class="name">researcher</span><span class="hint">read-only</span></div>
+          <div class="listrow is-preset"><span class="ab-dot" style="background:var(--cat-ai)"></span><span class="name">summarizer</span><span class="hint">no tools</span></div>
+          <div class="listrow is-preset"><span class="ab-dot" style="background:var(--cat-ai)"></span><span class="name">extractor</span><span class="hint">no tools</span></div>
+          <div class="listrow is-preset"><span class="ab-dot" style="background:var(--cat-ai)"></span><span class="name">coder</span><span class="hint">writes</span></div>
+        </aside>
+
+        <section id="ab-form-host">
+          <div class="ab-empty">Click <strong>+ New agent</strong> or pick an existing one to edit.</div>
+        </section>
+      </div>
+    </div>
+  `;
+
+  const [tools, agents] = await Promise.all([api('/tools'), api('/agents')]);
+  window._availableTools = tools;
+  renderAgentList(agents);
+});
+
+function renderAgentList(agents) {
+  const host = document.getElementById('ab-custom-list');
+  if (!host) return;
+  if (!agents.length) {
+    host.innerHTML = '<div class="ab-italic-aside" style="font-size:12.5px; padding:8px 4px;">No custom agents yet.</div>';
+    return;
+  }
+  host.innerHTML = agents.map(a => `
+    <div class="listrow" onclick="loadAgentForEdit('${esc(a.node_type)}')">
+      <span class="ab-dot" style="background:var(--cat-ai)"></span>
+      <span class="name">${esc(a.node_type)}</span>
+      <span class="hint">${(a.tools || []).length} tool${(a.tools || []).length === 1 ? '' : 's'}</span>
+    </div>
+  `).join('');
+}
+
+window.newAgent = () => {
+  window._agentDraft = {
+    node_type: '',
+    description: '',
+    category: 'ai',
+    tools: [],
+    system_prompt: 'You are an agent. Use the tools to accomplish the user\'s task.\n\nReturn ONLY this JSON (no markdown fences, no preamble):\n\n{\n  "result": "<your output>"\n}',
+    output_schema: { result: { type: 'string', required: true } },
+  };
+  renderAgentForm();
+};
+
+window.loadAgentForEdit = async (name) => {
+  const all = await api('/agents');
+  const a = all.find(x => x.node_type === name);
+  if (!a) return;
+  window._agentDraft = {
+    node_type:     a.node_type,
+    description:   a.description || '',
+    category:      a.category || 'ai',
+    tools:         a.tools || [],
+    system_prompt: a.system_prompt || '',
+    output_schema: a.output_schema || {},
+  };
+  renderAgentForm();
+};
+
+function renderAgentForm() {
+  const host = document.getElementById('ab-form-host');
+  if (!host) return;
+  const d = window._agentDraft;
+  if (!d) { host.innerHTML = ''; return; }
+
+  const schemaRows = Object.entries(d.output_schema || {}).map(([k, v]) =>
+    `<div class="schema-row">
+      <input class="ab-input" placeholder="field name" value="${esc(k)}" oninput="updateSchema(${JSON.stringify(k)},'name',this.value)">
+      <select class="ab-select" onchange="updateSchema(${JSON.stringify(k)},'type',this.value)">
+        ${['string','integer','number','boolean','array','object','any'].map(t =>
+          `<option value="${t}" ${(v.type || 'string') === t ? 'selected' : ''}>${t}</option>`).join('')}
+      </select>
+      <label class="ab-toggle">
+        <input type="checkbox" ${v.required !== false ? 'checked' : ''} onchange="updateSchema(${JSON.stringify(k)},'required',this.checked)">
+        required
+      </label>
+      <button class="ab-btn ab-btn--ghost is-sm" onclick="removeSchemaRow(${JSON.stringify(k)})" title="remove">✕</button>
+    </div>`
+  ).join('');
+
+  const toolRows = window._availableTools.map(t => `
+    <label class="tool-pick ${d.tools.includes(t.name) ? 'on' : ''}">
+      <input type="checkbox" ${d.tools.includes(t.name) ? 'checked' : ''} onchange="toggleTool('${esc(t.name)}',this.checked)">
+      <span>
+        <span class="tn">${esc(t.name)}${t.write ? ' <span class="write">writes</span>' : ''}</span>
+        <span class="td">${esc(t.description)}</span>
+      </span>
+    </label>
+  `).join('');
+
+  host.innerHTML = `
+    <div class="ab-form-card">
+      <div class="ab-form-head">
+        <div>
+          <h3>${d.node_type ? esc(d.node_type) : 'New agent'}</h3>
+          <p class="sub">All fields required unless marked optional.</p>
+        </div>
+      </div>
+
+      <div class="ab-field">
+        <label class="ab-label is-required">Node type</label>
+        <input class="ab-input is-mono" placeholder="my_custom_agent (snake_case → becomes the YAML 'type:')"
+               value="${esc(d.node_type)}" oninput="window._agentDraft.node_type = this.value">
+        <span class="ab-hint">Letters, digits, underscores, dashes only.</span>
+      </div>
+
+      <div class="ab-field">
+        <label class="ab-label">Description</label>
+        <input class="ab-input" placeholder="One sentence — surfaces in the palette and inspector"
+               value="${esc(d.description)}" oninput="window._agentDraft.description = this.value">
+      </div>
+
+      <div class="ab-field">
+        <label class="ab-label">Tools</label>
+        <span class="ab-hint" style="margin-bottom:6px">Pick what this agent can do. Tools marked "writes" can modify files — choose deliberately.</span>
+        <div class="tool-grid">${toolRows}</div>
+      </div>
+
+      <div class="ab-field">
+        <label class="ab-label is-required">System prompt</label>
+        <textarea class="ab-textarea ab-prompt" oninput="window._agentDraft.system_prompt = this.value">${esc(d.system_prompt)}</textarea>
+        <span class="ab-hint">End your prompt with the JSON shape you expect — see preset prompts in <code>agentblocks/agents/presets/prompts/</code>.</span>
+      </div>
+
+      <div class="ab-field">
+        <label class="ab-label is-required">Output schema</label>
+        <div class="schema-editor">
+          ${schemaRows || '<em class="ab-italic-aside" style="font-size:12.5px; padding:8px;">No fields yet.</em>'}
+          <button class="ab-btn ab-btn--ghost is-sm" style="margin-top:8px" onclick="addSchemaRow()">+ Add field</button>
+        </div>
+        <span class="ab-hint">Becomes the agent's outputs — downstream nodes consume these.</span>
+      </div>
+
+      <div class="ab-form-actions">
+        ${d.node_type ? `<button class="ab-btn ab-btn--danger" onclick="deleteAgent('${esc(d.node_type)}')">Delete</button>` : ''}
+        <button class="ab-btn ab-btn--primary" onclick="saveAgent()">Save</button>
+      </div>
+    </div>
+  `;
+}
+
+window.toggleTool = (name, on) => {
+  const d = window._agentDraft;
+  if (!d) return;
+  d.tools = on ? [...new Set([...d.tools, name])] : d.tools.filter(t => t !== name);
+  renderAgentForm();
+};
+
+window.addSchemaRow = () => {
+  const d = window._agentDraft;
+  if (!d) return;
+  let i = 1;
+  while (d.output_schema['field' + i]) i++;
+  d.output_schema['field' + i] = { type: 'string', required: true };
+  renderAgentForm();
+};
+
+window.removeSchemaRow = (key) => {
+  const d = window._agentDraft;
+  if (!d) return;
+  delete d.output_schema[key];
+  renderAgentForm();
+};
+
+window.updateSchema = (key, prop, val) => {
+  const d = window._agentDraft;
+  if (!d) return;
+  if (prop === 'name') {
+    if (!val || val === key) return;
+    if (d.output_schema[val]) return;
+    d.output_schema[val] = d.output_schema[key];
+    delete d.output_schema[key];
+    renderAgentForm();
+  } else {
+    d.output_schema[key][prop] = val;
+  }
+};
+
+window.saveAgent = async () => {
+  const d = window._agentDraft;
+  if (!d) return;
+  if (!d.node_type) { alert('Agent needs a node type (snake_case identifier).'); return; }
+  if (!d.system_prompt.trim()) { alert('Agent needs a system prompt.'); return; }
+  if (Object.keys(d.output_schema).length === 0) { alert('Agent needs at least one output field.'); return; }
+  try {
+    const res = await fetch('/api/agents/' + encodeURIComponent(d.node_type), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(d),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      alert('Save failed: ' + (err.detail || res.status));
+      return;
+    }
+    const refreshed = await api('/agents');
+    renderAgentList(refreshed);
+    alert(`Saved ${d.node_type}. It's available in the visual editor's AI category.`);
+  } catch (e) {
+    alert('Save failed: ' + e.message);
+  }
+};
+
+window.deleteAgent = async (name) => {
+  if (!confirm(`Delete custom agent "${name}"?`)) return;
+  try {
+    const res = await fetch('/api/agents/' + encodeURIComponent(name), { method: 'DELETE' });
+    if (!res.ok) { alert('Delete failed: ' + res.status); return; }
+    window._agentDraft = null;
+    document.getElementById('ab-form-host').innerHTML =
+      '<div class="ab-empty">Click <strong>+ New agent</strong> or pick an existing one to edit.</div>';
+    const refreshed = await api('/agents');
+    renderAgentList(refreshed);
+  } catch (e) {
+    alert('Delete failed: ' + e.message);
+  }
+};
+
+/* ─── Boot ─── */
+render();
+</script>
+</body>
+</html>

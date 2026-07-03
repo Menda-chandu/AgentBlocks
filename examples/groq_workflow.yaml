@@ -1,0 +1,39 @@
+workflow:
+  name: groq-llm-example
+  description: Fetch a GitHub user and summarize their profile using Groq (Llama 3.3)
+
+  inputs:
+    - name: username
+      type: string
+      description: GitHub username to look up
+    - name: groq_api_key
+      type: string
+      description: Your Groq API key
+
+  nodes:
+    - id: fetch_user
+      type: http_request
+      config:
+        url: "https://api.github.com/users/{{inputs.username}}"
+        method: GET
+
+    - id: summarize
+      type: llm_call
+      config:
+        provider: groq
+        api_key: "{{inputs.groq_api_key}}"
+        prompt: "Summarize this GitHub profile in 2-3 sentences: {{fetch_user.data}}"
+
+    - id: save
+      type: file_io
+      config:
+        operation: write
+        path: "./groq_summary.txt"
+      inputs:
+        - from: summarize.response
+
+  edges:
+    - from: fetch_user
+      to: summarize
+    - from: summarize
+      to: save

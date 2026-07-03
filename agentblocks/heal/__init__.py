@@ -1,0 +1,3 @@
+"""Healix — Self-healing terminal agent."""
+
+__version__ = "0.1.0"

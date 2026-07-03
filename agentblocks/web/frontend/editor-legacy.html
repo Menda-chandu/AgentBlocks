@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AgentBlocks - Visual Editor</title>
+    <meta charset="utf-8">
+    <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/reactflow@11.11.4/dist/umd/index.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/reactflow@11.11.4/dist/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root{--bg:#0a0a0a;--s:#141414;--s2:#1c1c1c;--b:#262626;--t:#e5e5e5;--t2:#a3a3a3;--t3:#525252;--ac:#3b82f6;--g:#22c55e;--r:#ef4444;--y:#eab308}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif;background:var(--bg);color:var(--t);height:100vh;overflow:hidden}
+        .app{display:flex;height:100vh}
+        .sb{width:260px;background:var(--s);border-right:1px solid var(--b);display:flex;flex-direction:column}
+        .sb-head{padding:16px;border-bottom:1px solid var(--b)}
+        .sb-head h1{font-size:14px;font-weight:700}
+        .sb-body{flex:1;overflow-y:auto;padding:12px}
+        .sb-section{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--t3);font-weight:700;margin:12px 0 6px}
+        .pal{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;cursor:grab;margin-bottom:4px;transition:background 0.1s}
+        .pal:hover{background:var(--s2)}
+        .pal .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+        .pal .nm{font-size:12px;font-weight:500}
+        .pal .ds{font-size:10px;color:var(--t3)}
+        .main{flex:1;display:flex;flex-direction:column}
+        .toolbar{background:var(--s);border-bottom:1px solid var(--b);padding:8px 16px;display:flex;align-items:center;gap:8px}
+        .toolbar .title{font-size:13px;font-weight:600;flex:1}
+        .canvas{flex:1}
+        .btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border:none;border-radius:5px;font-size:11px;font-weight:500;cursor:pointer}
+        .btn-ac{background:var(--ac);color:#fff}
+        .btn-g{background:var(--g);color:#fff}
+        .btn-r{background:var(--r);color:#fff}
+        .btn-run{background:#8b5cf6;color:#fff}
+        .btn-o{background:transparent;color:var(--t2);border:1px solid var(--b)}
+        .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;z-index:9999}
+        .modal{background:var(--s);border:1px solid var(--b);border-radius:10px;padding:24px;width:460px;max-height:80vh;overflow-y:auto}
+        .modal h2{font-size:15px;font-weight:600;margin-bottom:16px}
+        .fg{margin-bottom:12px}
+        .fg label{display:block;font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+        .fg input,.fg select,.fg textarea{width:100%;padding:7px 10px;background:var(--bg);border:1px solid var(--b);border-radius:5px;color:var(--t);font-size:12px;outline:none}
+        .fg textarea{font-family:monospace;font-size:11px;min-height:60px;resize:vertical}
+        .fg .hint{font-size:10px;color:var(--t3);margin-top:2px}
+        .modal-foot{display:flex;gap:8px;margin-top:16px}
+        .status{background:var(--s);border-top:1px solid var(--b);padding:6px 16px;font-size:10px;color:var(--t3);display:flex;gap:16px}
+        .react-flow__node{font-size:12px}
+        .react-flow__handle{width:7px;height:7px}
+        .react-flow__edge-path{stroke:var(--b);stroke-width:2}
+        .react-flow__controls{background:var(--s);border:1px solid var(--b);border-radius:6px}
+        .react-flow__controls button{background:var(--bg);border-bottom:1px solid var(--b);color:var(--t);padding:5px}
+        .react-flow__controls button:hover{background:var(--s2)}
+        ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--b);border-radius:3px}
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useCallback,useRef} = React;
+const RF = window.ReactFlow;
+const ReactFlow = RF.default || RF;
+const Controls = RF.Controls;
+const Background = RF.Background;
+const useNodesState = RF.useNodesState;
+const useEdgesState = RF.useEdgesState;
+const addEdge = RF.addEdge;
+const MarkerType = RF.MarkerType;
+const Handle = RF.Handle;
+const Position = RF.Position;
+
+const NODES = [
+  {type:'http_request',label:'HTTP Request',color:'#3b82f6',icon:'🌐',cat:'Network',fields:[{k:'url',l:'URL',t:'text',p:'https://api.example.com'},{k:'method',l:'Method',t:'select',o:['GET','POST','PUT','DELETE','PATCH']},{k:'headers',l:'Headers',t:'textarea',p:'{}'},{k:'body',l:'Body',t:'textarea'}],def:{url:'https://api.example.com',method:'GET',headers:{}}},
+  {type:'llm_call',label:'LLM Call',color:'#8b5cf6',icon:'🤖',cat:'AI',fields:[{k:'provider',l:'Provider',t:'select',o:['openai','anthropic','groq','bedrock']},{k:'model',l:'Model',t:'text',p:'Leave empty for default'},{k:'system_prompt',l:'System Prompt',t:'textarea'},{k:'prompt',l:'Prompt',t:'textarea'},{k:'api_key',l:'API Key',t:'text',p:'{{inputs.api_key}}'}],def:{provider:'groq',prompt:''}},
+  {type:'transform',label:'Transform',color:'#10b981',icon:'🔄',cat:'Data',fields:[{k:'operation',l:'Operation',t:'select',o:['extract','map','filter','passthrough','json_parse','json_stringify']},{k:'fields',l:'Fields',t:'textarea',p:'["data.name"]'}],def:{operation:'extract',fields:[]}},
+  {type:'file_io',label:'File I/O',color:'#f59e0b',icon:'📁',cat:'System',fields:[{k:'operation',l:'Operation',t:'select',o:['read','write','append','delete','list']},{k:'path',l:'Path',t:'text',p:'./output.json'}],def:{operation:'write',path:'./output.json'}},
+  {type:'conditional',label:'Conditional',color:'#ec4899',icon:'🔀',cat:'Flow',fields:[{k:'condition_type',l:'Condition',t:'select',o:['equals','not_equals','greater_than','less_than','contains','is_empty','is_not_empty']},{k:'field',l:'Field',t:'text',p:'data.followers'},{k:'value',l:'Value',t:'text'}],def:{condition_type:'equals',field:'',value:''}},
+  {type:'loop',label:'Loop',color:'#06b6d4',icon:'🔁',cat:'Flow',fields:[{k:'loop_type',l:'Type',t:'select',o:['foreach','range']},{k:'start',l:'Start',t:'text',p:'0'},{k:'end',l:'End',t:'text',p:'10'},{k:'step',l:'Step',t:'text',p:'1'}],def:{loop_type:'range',start:0,end:10,step:1}},
+  {type:'switch',label:'Switch',color:'#fb7185',icon:'🔀',cat:'Flow',fields:[{k:'field',l:'Field',t:'text'},{k:'cases',l:'Cases (JSON)',t:'textarea',p:'{"200":"ok","404":"not_found"}'},{k:'default',l:'Default',t:'text',p:'error'}],def:{field:'',cases:{},default:'default'}},
+  {type:'regex',label:'Regex',color:'#f472b6',icon:'🔍',cat:'Data',fields:[{k:'operation',l:'Operation',t:'select',o:['match','find_all','replace','split']},{k:'pattern',l:'Pattern',t:'text',p:'\\d+'}],def:{operation:'find_all',pattern:''}},
+  {type:'csv_processor',label:'CSV',color:'#34d399',icon:'📊',cat:'Data',fields:[{k:'operation',l:'Operation',t:'select',o:['parse','to_csv','filter']},{k:'delimiter',l:'Delimiter',t:'text',p:','}],def:{operation:'parse',delimiter:','}},
+  {type:'json_path',label:'JSON Path',color:'#a78bfa',icon:'🎯',cat:'Data',fields:[{k:'path',l:'Path',t:'text',p:'users[0].name'}],def:{path:''}},
+  {type:'text_processor',label:'Text',color:'#fb923c',icon:'📝',cat:'Data',fields:[{k:'operation',l:'Operation',t:'select',o:['upper','lower','trim','split','join','replace','truncate','word_count','reverse']}],def:{operation:'trim'}},
+  {type:'hash',label:'Hash',color:'#94a3b8',icon:'🔐',cat:'Data',fields:[{k:'algorithm',l:'Algorithm',t:'select',o:['md5','sha1','sha256','sha512']}],def:{algorithm:'sha256'}},
+  {type:'base64',label:'Base64',color:'#c084fc',icon:'🔣',cat:'Data',fields:[{k:'operation',l:'Operation',t:'select',o:['encode','decode']}],def:{operation:'encode'}},
+  {type:'template',label:'Template',color:'#2dd4bf',icon:'📄',cat:'Data',fields:[{k:'template',l:'Template',t:'textarea',p:'Hello {{ name }}'}],def:{template:''}},
+  {type:'web_scraper',label:'Scraper',color:'#f87171',icon:'🕷️',cat:'Network',fields:[{k:'url',l:'URL',t:'text',p:'https://example.com'},{k:'extract',l:'Extract',t:'select',o:['text','links','raw']}],def:{url:'',extract:'text'}},
+  {type:'shell_command',label:'Shell',color:'#475569',icon:'💻',cat:'System',fields:[{k:'command',l:'Command',t:'textarea',p:'echo hello'},{k:'timeout',l:'Timeout',t:'text',p:'30'}],def:{command:'',timeout:30}},
+  {type:'env_var',label:'Env Var',color:'#65a30d',icon:'🔑',cat:'System',fields:[{k:'name',l:'Name',t:'text',p:'API_KEY'}],def:{name:''}},
+  {type:'delay',label:'Delay',color:'#737373',icon:'⏱️',cat:'Flow',fields:[{k:'seconds',l:'Seconds',t:'text',p:'1'}],def:{seconds:1}},
+  {type:'timestamp',label:'Timestamp',color:'#e879f9',icon:'🕐',cat:'Data',fields:[{k:'operation',l:'Operation',t:'select',o:['now','add','parse','diff']},{k:'format',l:'Format',t:'text',p:'%Y-%m-%dT%H:%M:%SZ'}],def:{operation:'now'}},
+  {type:'math',label:'Math',color:'#fbbf24',icon:'🧮',cat:'Data',fields:[{k:'operation',l:'Operation',t:'select',o:['add','subtract','multiply','divide','sum','avg','min','max']},{k:'a',l:'A',t:'text'},{k:'b',l:'B',t:'text'}],def:{operation:'add',a:0,b:0}},
+  {type:'aggregate',label:'Aggregate',color:'#22d3ee',icon:'📦',cat:'Data',fields:[{k:'operation',l:'Operation',t:'select',o:['sort','deduplicate','group_by','flatten','reverse','slice']},{k:'key',l:'Key',t:'text'}],def:{operation:'sort'}},
+];
+
+const CATS = ['Network','AI','Data','Flow','System'];
+
+function CustomNode({data, selected}) {
+    const d = NODES.find(n => n.type === data.type) || {};
+    return (
+        <div style={{background:'var(--s)',border:'2px solid '+(selected?'var(--ac)':(d.color||'var(--b)')),borderRadius:8,padding:'10px 14px',minWidth:150}}>
+            <Handle type="target" position={Position.Left} style={{background:'var(--t3)'}} />
+            <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:3}}>
+                <span style={{fontSize:14}}>{d.icon||'⚙️'}</span>
+                <span style={{fontWeight:600,fontSize:11,color:d.color||'var(--t)'}}>{data.label}</span>
+            </div>
+            <div style={{fontSize:10,color:'var(--t3)'}}>{data.sub || data.type}</div>
+            <Handle type="source" position={Position.Right} style={{background:d.color||'var(--ac)'}} />
+        </div>
+    );
+}
+
+const nodeTypes = {custom: CustomNode};
+
+function ConfigModal({node, onSave, onClose}) {
+    const d = NODES.find(n => n.type === node.data.type) || {fields:[]};
+    const [cfg, setCfg] = useState({...node.data.config});
+    const [nid, setNid] = useState(node.id);
+    const up = (k,v) => setCfg(c => ({...c, [k]: v}));
+
+    return (
+        <div className="overlay" onClick={onClose}>
+            <div className="modal" onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}>
+                <h2>{d.icon} {d.label}</h2>
+                <div className="fg">
+                    <label>Node ID</label>
+                    <input value={nid} onChange={e => setNid(e.target.value)} />
+                </div>
+                {(d.fields||[]).map(f => (
+                    <div className="fg" key={f.k}>
+                        <label>{f.l}</label>
+                        {f.t === 'select' ? (
+                            <select value={cfg[f.k]||''} onChange={e => up(f.k, e.target.value)}>
+                                {f.o.map(o => <option key={o} value={o}>{o}</option>)}
+                            </select>
+                        ) : f.t === 'textarea' ? (
+                            <textarea
+                                value={typeof cfg[f.k]==='object' ? JSON.stringify(cfg[f.k],null,2) : (cfg[f.k]||'')}
+                                placeholder={f.p||''}
+                                onChange={e => {
+                                    try { up(f.k, JSON.parse(e.target.value)); }
+                                    catch(_) { up(f.k, e.target.value); }
+                                }}
+                            />
+                        ) : (
+                            <input value={cfg[f.k]||''} placeholder={f.p||''} onChange={e => up(f.k, e.target.value)} />
+                        )}
+                        {f.h && <div className="hint">{f.h}</div>}
+                    </div>
+                ))}
+                <div className="modal-foot">
+                    <button className="btn btn-ac" onClick={() => { onSave(node.id, nid, cfg); onClose(); }}>Save</button>
+                    <button className="btn btn-o" onClick={onClose}>Cancel</button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function BranchModal({onSelect, onClose}) {
+    const [custom, setCustom] = useState('');
+    return (
+        <div className="overlay" onClick={onClose}>
+            <div className="modal" style={{width:360}} onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}>
+                <h2>🔀 Set Branch</h2>
+                <p style={{fontSize:12,color:'var(--t2)',marginBottom:12}}>Which branch should this edge follow?</p>
+                <div style={{display:'flex',gap:8,marginBottom:12}}>
+                    <button className="btn btn-g" style={{flex:1}} onClick={() => onSelect('true')}>✓ True</button>
+                    <button className="btn btn-r" style={{flex:1}} onClick={() => onSelect('false')}>✗ False</button>
+                </div>
+                <div className="fg">
+                    <label>Custom (for switch)</label>
+                    <div style={{display:'flex',gap:6}}>
+                        <input value={custom} onChange={e => setCustom(e.target.value)} placeholder="e.g. success" />
+                        <button className="btn btn-ac" onClick={() => { if(custom) onSelect(custom); }}>Set</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function App() {
+    const [nodes, setNodes, onNodesChange] = useNodesState([]);
+    const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+    const [name, setName] = useState('my-workflow');
+    const [selectedNode, setSelectedNode] = useState(null);
+    const [showConfig, setShowConfig] = useState(false);
+    const [branchPending, setBranchPending] = useState(null);
+    const [rfInstance, setRfInstance] = useState(null);
+    const [showBrowser, setShowBrowser] = useState(false);
+    const [workflows, setWorkflows] = useState([]);
+
+    const loadWorkflows = useCallback(async () => {
+        const [ex, usr] = await Promise.all([
+            fetch('/api/examples').then(r => r.json()),
+            fetch('/api/workflows').then(r => r.json())
+        ]);
+        setWorkflows([...ex, ...usr]);
+        setShowBrowser(true);
+    }, []);
+
+    const loadYAML = useCallback((yamlStr) => {
+        // Simple YAML parser for workflow format
+        try {
+            // Use the API to validate and we parse manually
+            const lines = yamlStr.split('\n');
+            const wf = {name:'', nodes:[], edges:[]};
+            let section = '', currentNode = null, currentEdge = null, inConfig = false;
+
+            for (const raw of lines) {
+                const line = raw.trimEnd();
+                const trimmed = line.trim();
+                if (!trimmed || trimmed.startsWith('#')) continue;
+
+                if (trimmed === 'nodes:' || trimmed === 'edges:' || trimmed === 'inputs:') {
+                    section = trimmed.replace(':','');
+                    inConfig = false;
+                    continue;
+                }
+                if (trimmed.startsWith('name:') && !currentNode) {
+                    wf.name = trimmed.split(':').slice(1).join(':').trim().replace(/['"]/g,'');
+                    continue;
+                }
+
+                if (section === 'nodes') {
+                    if (trimmed.startsWith('- id:')) {
+                        if (currentNode) wf.nodes.push(currentNode);
+                        currentNode = {id: trimmed.split(':').slice(1).join(':').trim().replace(/['"]/g,''), type:'', config:{}};
+                        inConfig = false;
+                    } else if (currentNode && trimmed.startsWith('type:')) {
+                        currentNode.type = trimmed.split(':').slice(1).join(':').trim().replace(/['"]/g,'');
+                        inConfig = false;
+                    } else if (currentNode && trimmed === 'config:') {
+                        inConfig = true;
+                    } else if (currentNode && inConfig && trimmed.includes(':')) {
+                        const k = trimmed.split(':')[0].trim();
+                        const v = trimmed.split(':').slice(1).join(':').trim().replace(/['"]/g,'');
+                        currentNode.config[k] = v;
+                    }
+                }
+                if (section === 'edges') {
+                    if (trimmed.startsWith('- from:')) {
+                        if (currentEdge) wf.edges.push(currentEdge);
+                        currentEdge = {from: trimmed.split(':').slice(1).join(':').trim().replace(/['"]/g,'')};
+                    } else if (currentEdge && trimmed.startsWith('to:')) {
+                        currentEdge.to = trimmed.split(':').slice(1).join(':').trim().replace(/['"]/g,'');
+                    } else if (currentEdge && trimmed.startsWith('branch:')) {
+                        currentEdge.branch = trimmed.split(':').slice(1).join(':').trim().replace(/['"]/g,'');
+                    }
+                }
+            }
+            if (currentNode) wf.nodes.push(currentNode);
+            if (currentEdge) wf.edges.push(currentEdge);
+
+            // Convert to React Flow format
+            const newNodes = wf.nodes.map((n, i) => {
+                const def = NODES.find(d => d.type === n.type) || {label: n.type, def:{}};
+                return {
+                    id: n.id,
+                    type: 'custom',
+                    position: {x: 50 + (i % 4) * 220, y: 50 + Math.floor(i / 4) * 150},
+                    data: {label: def.label || n.type, type: n.type, config: {...(def.def||{}), ...n.config}, sub: ''}
+                };
+            });
+
+            const newEdges = wf.edges.map((e, i) => {
+                const base = {id: 'e'+i, source: e.from, target: e.to, type:'smoothstep', animated:true, markerEnd:{type:MarkerType.ArrowClosed}};
+                if (e.branch) {
+                    const c = e.branch==='true'?'var(--g)':e.branch==='false'?'var(--r)':'var(--y)';
+                    base.label = e.branch;
+                    base.labelStyle = {fill:c,fontSize:9,fontWeight:700};
+                    base.style = {stroke:c};
+                    base.data = {branch: e.branch};
+                }
+                return base;
+            });
+
+            setNodes(newNodes);
+            setEdges(newEdges);
+            setName(wf.name || 'loaded-workflow');
+            setSelectedNode(null);
+            setShowBrowser(false);
+
+            // Auto-layout after a tick
+            setTimeout(() => { if(rfInstance) rfInstance.fitView(); }, 100);
+        } catch(err) {
+            alert('Failed to parse workflow: ' + err.message);
+        }
+    }, [rfInstance]);
+
+    const onConnect = useCallback((params) => {
+        const src = nodes.find(n => n.id === params.source);
+        if (src && (src.data.type === 'conditional' || src.data.type === 'switch')) {
+            setBranchPending(params);
+        } else {
+            setEdges(eds => addEdge({...params, type:'smoothstep', animated:true, markerEnd:{type:MarkerType.ArrowClosed}}, eds));
+        }
+    }, [nodes]);
+
+    const addBranch = useCallback((params, branch) => {
+        const color = branch==='true' ? 'var(--g)' : branch==='false' ? 'var(--r)' : 'var(--y)';
+        setEdges(eds => addEdge({...params, type:'smoothstep', animated:true, markerEnd:{type:MarkerType.ArrowClosed}, label:branch, labelStyle:{fill:color,fontSize:9,fontWeight:700}, style:{stroke:color}, data:{branch}}, eds));
+        setBranchPending(null);
+    }, []);
+
+    const onDragOver = useCallback(e => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }, []);
+
+    const onDrop = useCallback(e => {
+        e.preventDefault();
+        const type = e.dataTransfer.getData('application/reactflow');
+        if (!type || !rfInstance) return;
+        const pos = rfInstance.screenToFlowPosition({x: e.clientX, y: e.clientY});
+        const d = NODES.find(n => n.type === type);
+        setNodes(nds => nds.concat({
+            id: type + '_' + Date.now(),
+            type: 'custom',
+            position: pos,
+            data: {label: d.label, type: d.type, config: {...d.def}, sub: ''},
+        }));
+    }, [rfInstance]);
+
+    const onNodeClick = useCallback((event, node) => {
+        setSelectedNode(node);
+    }, []);
+
+    const onNodeDoubleClick = useCallback((event, node) => {
+        setSelectedNode(node);
+        setShowConfig(true);
+    }, []);
+
+    const saveConfig = useCallback((oldId, newId, config) => {
+        setNodes(nds => nds.map(n => n.id === oldId ? {...n, id: newId, data: {...n.data, config}} : n));
+        setEdges(eds => eds.map(e => ({...e, source: e.source===oldId ? newId : e.source, target: e.target===oldId ? newId : e.target})));
+        setSelectedNode(null);
+    }, []);
+
+    const deleteSelected = useCallback(() => {
+        if (!selectedNode) return;
+        setNodes(nds => nds.filter(n => n.id !== selectedNode.id));
+        setEdges(eds => eds.filter(e => e.source !== selectedNode.id && e.target !== selectedNode.id));
+        setSelectedNode(null);
+    }, [selectedNode]);
+
+    const exportYAML = useCallback(() => {
+        let y = 'workflow:\n  name: ' + name + '\n\n  nodes:\n';
+        nodes.forEach(n => {
+            y += '    - id: ' + n.id + '\n      type: ' + n.data.type + '\n      config:\n';
+            const c = n.data.config || {};
+            Object.entries(c).forEach(([k,v]) => {
+                if (v === '' || v === undefined || v === null) return;
+                if (typeof v === 'string') y += '        ' + k + ': "' + v + '"\n';
+                else if (typeof v === 'object' && !Array.isArray(v)) y += '        ' + k + ': {}\n';
+                else y += '        ' + k + ': ' + v + '\n';
+            });
+            const inc = edges.filter(e => e.target === n.id);
+            if (inc.length) { y += '      inputs:\n'; inc.forEach(e => { y += '        - from: ' + e.source + '.data\n'; }); }
+        });
+        y += '\n  edges:\n';
+        edges.forEach(e => {
+            y += '    - from: ' + e.source + '\n      to: ' + e.target + '\n';
+            if (e.data && e.data.branch) y += '      branch: "' + e.data.branch + '"\n';
+        });
+        const blob = new Blob([y], {type:'text/yaml'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name + '.yaml';
+        a.click();
+    }, [nodes, edges, name]);
+
+    const runWorkflow = useCallback(async () => {
+        const y = exportYAML;
+        // Build YAML string inline
+        let yaml = 'workflow:\n  name: ' + name + '\n\n  nodes:\n';
+        nodes.forEach(n => {
+            yaml += '    - id: ' + n.id + '\n      type: ' + n.data.type + '\n      config:\n';
+            Object.entries(n.data.config || {}).forEach(([k,v]) => {
+                if (v === '' || v === undefined || v === null) return;
+                if (typeof v === 'string') yaml += '        ' + k + ': "' + v + '"\n';
+                else yaml += '        ' + k + ': ' + v + '\n';
+            });
+            const inc = edges.filter(e => e.target === n.id);
+            if (inc.length) { yaml += '      inputs:\n'; inc.forEach(e => { yaml += '        - from: ' + e.source + '.data\n'; }); }
+        });
+        yaml += '\n  edges:\n';
+        edges.forEach(e => {
+            yaml += '    - from: ' + e.source + '\n      to: ' + e.target + '\n';
+            if (e.data && e.data.branch) yaml += '      branch: "' + e.data.branch + '"\n';
+        });
+        try {
+            const res = await fetch('/api/execute', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({yaml_content: yaml})});
+            const data = await res.json();
+            alert(res.ok ? 'Success! Check console for results.' : 'Error: ' + (data.detail || 'Unknown'));
+            console.log(data);
+        } catch(e) { alert('Error: ' + e.message); }
+    }, [nodes, edges, name]);
+
+    return (
+        <div className="app">
+            <div className="sb">
+                <div className="sb-head"><h1>🧩 AgentBlocks</h1></div>
+                <div className="sb-body">
+                    <div className="fg"><label>Workflow Name</label><input value={name} onChange={e => setName(e.target.value)} /></div>
+                    {CATS.map(cat => {
+                        const items = NODES.filter(n => n.cat === cat);
+                        return (
+                            <div key={cat}>
+                                <div className="sb-section">{cat}</div>
+                                {items.map(n => (
+                                    <div key={n.type} className="pal" draggable onDragStart={e => { e.dataTransfer.setData('application/reactflow', n.type); e.dataTransfer.effectAllowed = 'move'; }}>
+                                        <div className="dot" style={{background: n.color}}></div>
+                                        <div><div className="nm">{n.icon} {n.label}</div></div>
+                                    </div>
+                                ))}
+                            </div>
+                        );
+                    })}
+                    {selectedNode && (
+                        <div style={{marginTop:16}}>
+                            <div className="sb-section">Selected</div>
+                            <div style={{fontSize:11,color:'var(--t2)',marginBottom:8}}><strong style={{color:'var(--t)'}}>{selectedNode.data.label}</strong></div>
+                            <button className="btn btn-ac" style={{width:'100%',marginBottom:4}} onClick={() => setShowConfig(true)}>⚙️ Configure</button>
+                            <button className="btn btn-r" style={{width:'100%'}} onClick={deleteSelected}>🗑 Delete</button>
+                        </div>
+                    )}
+                </div>
+            </div>
+            <div className="main">
+                <div className="toolbar">
+                    <span className="title">{name}</span>
+                    <button className="btn btn-o" onClick={loadWorkflows}>📂 Load</button>
+                    <button className="btn btn-run" onClick={runWorkflow}>▶ Run</button>
+                    <button className="btn btn-g" onClick={exportYAML}>💾 Export YAML</button>
+                    <button className="btn btn-o" onClick={() => { if(confirm('Clear?')) { setNodes([]); setEdges([]); setSelectedNode(null); }}}>Clear</button>
+                </div>
+                <div className="canvas">
+                    <ReactFlow
+                        nodes={nodes} edges={edges}
+                        onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
+                        onConnect={onConnect} onInit={setRfInstance}
+                        onDrop={onDrop} onDragOver={onDragOver}
+                        onNodeClick={onNodeClick}
+                        onNodeDoubleClick={onNodeDoubleClick}
+                        nodeTypes={nodeTypes}
+                        fitView
+                    >
+                        <Background color="#1c1c1c" gap={20} size={1} />
+                        <Controls />
+                    </ReactFlow>
+                </div>
+                <div className="status">
+                    <span>{nodes.length} nodes</span>
+                    <span>{edges.length} edges</span>
+                </div>
+            </div>
+            {showConfig && selectedNode && (
+                <ConfigModal node={selectedNode} onSave={saveConfig} onClose={() => setShowConfig(false)} />
+            )}
+            {branchPending && (
+                <BranchModal onSelect={b => addBranch(branchPending, b)} onClose={() => setBranchPending(null)} />
+            )}
+            {showBrowser && (
+                <div className="overlay" onClick={() => setShowBrowser(false)}>
+                    <div className="modal" style={{width:600,maxHeight:'80vh'}} onClick={e => e.stopPropagation()} onMouseDown={e => e.stopPropagation()}>
+                        <h2>📂 Load Workflow</h2>
+                        <p style={{fontSize:12,color:'var(--t2)',marginBottom:16}}>Click a workflow to load it onto the canvas. Examples are read-only templates — edit freely after loading.</p>
+                        {workflows.length === 0 ? (
+                            <div style={{textAlign:'center',padding:20,color:'var(--t3)'}}>No workflows found</div>
+                        ) : (
+                            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+                                {workflows.map(w => (
+                                    <div key={w.name} onClick={() => loadYAML(w.content)} style={{background:'var(--bg)',border:'1px solid var(--b)',borderRadius:6,padding:12,cursor:'pointer',transition:'border-color 0.1s'}} onMouseOver={e=>e.currentTarget.style.borderColor='var(--ac)'} onMouseOut={e=>e.currentTarget.style.borderColor='var(--b)'}>
+                                        <div style={{fontSize:12,fontWeight:600,color:w.editable?'var(--g)':'var(--ac)',marginBottom:2}}>{w.name}</div>
+                                        <div style={{fontSize:10,color:'var(--t3)'}}>{w.description || 'No description'}</div>
+                                        <div style={{marginTop:6}}><span style={{display:'inline-block',padding:'1px 6px',borderRadius:3,fontSize:9,background:'var(--s2)',color:'var(--t3)'}}>{w.editable ? 'saved' : 'example'}</span></div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                        <div className="modal-foot">
+                            <button className="btn btn-o" onClick={() => setShowBrowser(false)}>Close</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+ReactDOM.render(<App />, document.getElementById('root'));
+</script>
+</body>
+</html>

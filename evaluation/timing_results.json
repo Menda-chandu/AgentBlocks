@@ -1,0 +1,388 @@
+{
+  "chunk_timing": [
+    {
+      "chunk_size": null,
+      "n_feed_calls": 1,
+      "detected": true,
+      "avg_ms": 0.0188,
+      "min_ms": 0.0156,
+      "max_ms": 0.0507
+    },
+    {
+      "chunk_size": 256,
+      "n_feed_calls": 1,
+      "detected": true,
+      "avg_ms": 0.02,
+      "min_ms": 0.0157,
+      "max_ms": 0.0305
+    },
+    {
+      "chunk_size": 64,
+      "n_feed_calls": 3,
+      "detected": true,
+      "avg_ms": 0.0449,
+      "min_ms": 0.0394,
+      "max_ms": 0.0659
+    },
+    {
+      "chunk_size": 16,
+      "n_feed_calls": 9,
+      "detected": true,
+      "avg_ms": 0.0537,
+      "min_ms": 0.0489,
+      "max_ms": 0.0657
+    },
+    {
+      "chunk_size": 4,
+      "n_feed_calls": 35,
+      "detected": true,
+      "avg_ms": 0.0502,
+      "min_ms": 0.0457,
+      "max_ms": 0.0581
+    },
+    {
+      "chunk_size": 1,
+      "n_feed_calls": 140,
+      "detected": true,
+      "avg_ms": 0.083,
+      "min_ms": 0.0755,
+      "max_ms": 0.144
+    }
+  ],
+  "noise_timing": [
+    {
+      "noise_lines": 0,
+      "output_bytes": 140,
+      "detected": true,
+      "avg_ms": 0.018
+    },
+    {
+      "noise_lines": 10,
+      "output_bytes": 833,
+      "detected": true,
+      "avg_ms": 0.0193
+    },
+    {
+      "noise_lines": 50,
+      "output_bytes": 3673,
+      "detected": true,
+      "avg_ms": 0.0207
+    },
+    {
+      "noise_lines": 100,
+      "output_bytes": 7256,
+      "detected": true,
+      "avg_ms": 0.0244
+    },
+    {
+      "noise_lines": 200,
+      "output_bytes": 14556,
+      "detected": true,
+      "avg_ms": 0.0285
+    },
+    {
+      "noise_lines": 500,
+      "output_bytes": 36456,
+      "detected": true,
+      "avg_ms": 0.04
+    }
+  ],
+  "window_overflow": [
+    {
+      "scenario": "error_after_noise",
+      "noise_lines": 0,
+      "noise_bytes": 0,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_after_noise",
+      "noise_lines": 50,
+      "noise_bytes": 3600,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_after_noise",
+      "noise_lines": 100,
+      "noise_bytes": 7200,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_after_noise",
+      "noise_lines": 150,
+      "noise_bytes": 10800,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_after_noise",
+      "noise_lines": 200,
+      "noise_bytes": 14400,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_after_noise",
+      "noise_lines": 250,
+      "noise_bytes": 18000,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_after_noise",
+      "noise_lines": 300,
+      "noise_bytes": 21600,
+      "window_state": "OVERFLOW \u2014 trimmed",
+      "detected": true
+    },
+    {
+      "scenario": "error_after_noise",
+      "noise_lines": 400,
+      "noise_bytes": 28800,
+      "window_state": "OVERFLOW \u2014 trimmed",
+      "detected": true
+    },
+    {
+      "scenario": "error_after_noise",
+      "noise_lines": 500,
+      "noise_bytes": 36000,
+      "window_state": "OVERFLOW \u2014 trimmed",
+      "detected": true
+    },
+    {
+      "scenario": "error_before_noise",
+      "noise_lines": 0,
+      "noise_bytes": 0,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_before_noise",
+      "noise_lines": 50,
+      "noise_bytes": 3600,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_before_noise",
+      "noise_lines": 100,
+      "noise_bytes": 7200,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_before_noise",
+      "noise_lines": 150,
+      "noise_bytes": 10800,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_before_noise",
+      "noise_lines": 200,
+      "noise_bytes": 14400,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_before_noise",
+      "noise_lines": 250,
+      "noise_bytes": 18000,
+      "window_state": "fits in window",
+      "detected": true
+    },
+    {
+      "scenario": "error_before_noise",
+      "noise_lines": 300,
+      "noise_bytes": 21600,
+      "window_state": "ERROR EVICTED",
+      "detected": true
+    },
+    {
+      "scenario": "error_before_noise",
+      "noise_lines": 400,
+      "noise_bytes": 28800,
+      "window_state": "ERROR EVICTED",
+      "detected": true
+    },
+    {
+      "scenario": "error_before_noise",
+      "noise_lines": 500,
+      "noise_bytes": 36000,
+      "window_state": "ERROR EVICTED",
+      "detected": true
+    }
+  ],
+  "interleaved_eviction": [
+    {
+      "error": "Python KeyError      (has single-line fallback)",
+      "lines_between": 0,
+      "burst_bytes": 0,
+      "window_state": "no eviction",
+      "detected": true,
+      "error_type": "KeyError"
+    },
+    {
+      "error": "Python KeyError      (has single-line fallback)",
+      "lines_between": 50,
+      "burst_bytes": 3600,
+      "window_state": "line1 survives",
+      "detected": true,
+      "error_type": "KeyError"
+    },
+    {
+      "error": "Python KeyError      (has single-line fallback)",
+      "lines_between": 100,
+      "burst_bytes": 7200,
+      "window_state": "line1 survives",
+      "detected": true,
+      "error_type": "KeyError"
+    },
+    {
+      "error": "Python KeyError      (has single-line fallback)",
+      "lines_between": 150,
+      "burst_bytes": 10800,
+      "window_state": "line1 survives",
+      "detected": true,
+      "error_type": "KeyError"
+    },
+    {
+      "error": "Python KeyError      (has single-line fallback)",
+      "lines_between": 209,
+      "burst_bytes": 15048,
+      "window_state": "near threshold",
+      "detected": true,
+      "error_type": "KeyError"
+    },
+    {
+      "error": "Python KeyError      (has single-line fallback)",
+      "lines_between": 250,
+      "burst_bytes": 18000,
+      "window_state": "near threshold",
+      "detected": true,
+      "error_type": "KeyError"
+    },
+    {
+      "error": "Python KeyError      (has single-line fallback)",
+      "lines_between": 300,
+      "burst_bytes": 21600,
+      "window_state": "LINE1 EVICTED",
+      "detected": true,
+      "error_type": "KeyError"
+    },
+    {
+      "error": "Rust new panic \\n   (first noise line saves it)",
+      "lines_between": 0,
+      "burst_bytes": 0,
+      "window_state": "no eviction",
+      "detected": true,
+      "error_type": "panic"
+    },
+    {
+      "error": "Rust new panic \\n   (first noise line saves it)",
+      "lines_between": 50,
+      "burst_bytes": 3600,
+      "window_state": "line1 survives",
+      "detected": true,
+      "error_type": "panic"
+    },
+    {
+      "error": "Rust new panic \\n   (first noise line saves it)",
+      "lines_between": 100,
+      "burst_bytes": 7200,
+      "window_state": "line1 survives",
+      "detected": true,
+      "error_type": "panic"
+    },
+    {
+      "error": "Rust new panic \\n   (first noise line saves it)",
+      "lines_between": 150,
+      "burst_bytes": 10800,
+      "window_state": "line1 survives",
+      "detected": true,
+      "error_type": "panic"
+    },
+    {
+      "error": "Rust new panic \\n   (first noise line saves it)",
+      "lines_between": 209,
+      "burst_bytes": 15048,
+      "window_state": "near threshold",
+      "detected": true,
+      "error_type": "panic"
+    },
+    {
+      "error": "Rust new panic \\n   (first noise line saves it)",
+      "lines_between": 250,
+      "burst_bytes": 18000,
+      "window_state": "near threshold",
+      "detected": true,
+      "error_type": "panic"
+    },
+    {
+      "error": "Rust new panic \\n   (first noise line saves it)",
+      "lines_between": 300,
+      "burst_bytes": 21600,
+      "window_state": "LINE1 EVICTED",
+      "detected": true,
+      "error_type": "panic"
+    },
+    {
+      "error": "Rust new panic no\\n (true eviction \u2014 no fallback)",
+      "lines_between": 0,
+      "burst_bytes": 0,
+      "window_state": "no eviction",
+      "detected": false,
+      "error_type": null
+    },
+    {
+      "error": "Rust new panic no\\n (true eviction \u2014 no fallback)",
+      "lines_between": 50,
+      "burst_bytes": 3600,
+      "window_state": "line1 survives",
+      "detected": false,
+      "error_type": null
+    },
+    {
+      "error": "Rust new panic no\\n (true eviction \u2014 no fallback)",
+      "lines_between": 100,
+      "burst_bytes": 7200,
+      "window_state": "line1 survives",
+      "detected": false,
+      "error_type": null
+    },
+    {
+      "error": "Rust new panic no\\n (true eviction \u2014 no fallback)",
+      "lines_between": 150,
+      "burst_bytes": 10800,
+      "window_state": "line1 survives",
+      "detected": false,
+      "error_type": null
+    },
+    {
+      "error": "Rust new panic no\\n (true eviction \u2014 no fallback)",
+      "lines_between": 209,
+      "burst_bytes": 15048,
+      "window_state": "near threshold",
+      "detected": false,
+      "error_type": null
+    },
+    {
+      "error": "Rust new panic no\\n (true eviction \u2014 no fallback)",
+      "lines_between": 250,
+      "burst_bytes": 18000,
+      "window_state": "near threshold",
+      "detected": false,
+      "error_type": null
+    },
+    {
+      "error": "Rust new panic no\\n (true eviction \u2014 no fallback)",
+      "lines_between": 300,
+      "burst_bytes": 21600,
+      "window_state": "LINE1 EVICTED",
+      "detected": false,
+      "error_type": null
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+workflow:
+  name: llm-analysis
+  description: Fetch data and analyze with LLM
+  
+  nodes:
+    - id: fetch_news
+      type: http_request
+      config:
+        url: "https://hacker-news.firebaseio.com/v0/topstories.json"
+        method: GET
+      outputs:
+        - name: data
+          type: array
+    
+    - id: analyze
+      type: llm_call
+      config:
+        provider: openai
+        model: gpt-4
+        prompt: "Analyze these Hacker News story IDs and provide insights: {{fetch_news.data}}"
+      inputs:
+        - from: fetch_news.data
+      outputs:
+        - name: response
+          type: string
+    
+    - id: save_analysis
+      type: file_io
+      config:
+        operation: write
+        path: "./analysis.txt"
+      inputs:
+        - from: analyze.response
+      outputs:
+        - name: path
+          type: string
+  
+  edges:
+    - from: fetch_news
+      to: analyze
+    - from: analyze
+      to: save_analysis

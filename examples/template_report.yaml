@@ -1,0 +1,47 @@
+workflow:
+  name: template-report
+  description: Fetch data, render a Jinja2 template report, and save it
+
+  nodes:
+    - id: fetch
+      type: http_request
+      config:
+        url: "https://api.github.com/users/torvalds"
+        method: GET
+
+    - id: timestamp
+      type: timestamp
+      config:
+        operation: now
+
+    - id: report
+      type: template
+      config:
+        template: |
+          # GitHub Profile Report
+          Generated: {{ iso }}
+
+          Name: {{ data.name }}
+          Company: {{ data.company }}
+          Location: {{ data.location }}
+          Public Repos: {{ data.public_repos }}
+          Followers: {{ data.followers }}
+      inputs:
+        - from: fetch.data
+        - from: timestamp.iso
+
+    - id: save
+      type: file_io
+      config:
+        operation: write
+        path: ./report.md
+      inputs:
+        - from: report.result
+
+  edges:
+    - from: fetch
+      to: report
+    - from: timestamp
+      to: report
+    - from: report
+      to: save

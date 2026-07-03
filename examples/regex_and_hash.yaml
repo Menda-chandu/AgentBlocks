@@ -1,0 +1,39 @@
+workflow:
+  name: regex-and-hash
+  description: Extract emails from text using regex, then hash them
+
+  nodes:
+    - id: source
+      type: shell_command
+      config:
+        command: "echo 'Contact us at hello@example.com or support@test.org for help'"
+
+    - id: extract_emails
+      type: regex
+      config:
+        operation: find_all
+        pattern: "[\\w.+-]+@[\\w-]+\\.[\\w.]+"
+      inputs:
+        - from: source.stdout
+
+    - id: hash_result
+      type: hash
+      config:
+        algorithm: sha256
+      inputs:
+        - from: extract_emails.matches
+
+    - id: encode
+      type: base64
+      config:
+        operation: encode
+      inputs:
+        - from: hash_result.hash
+
+  edges:
+    - from: source
+      to: extract_emails
+    - from: extract_emails
+      to: hash_result
+    - from: hash_result
+      to: encode

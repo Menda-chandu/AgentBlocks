@@ -1,0 +1,54 @@
+workflow:
+  name: data-pipeline
+  description: ETL pipeline with transformation and validation
+  
+  nodes:
+    - id: extract
+      type: http_request
+      config:
+        url: "https://api.example.com/source"
+        method: GET
+      outputs:
+        - name: data
+          type: object
+    
+    - id: validate
+      type: conditional
+      config:
+        condition_type: is_not_empty
+        field: data
+      inputs:
+        - from: extract.data
+      outputs:
+        - name: condition_met
+          type: boolean
+    
+    - id: transform
+      type: transform
+      config:
+        operation: extract
+        fields: ["data.id", "data.name", "data.value"]
+      inputs:
+        - from: extract.data
+      outputs:
+        - name: result
+          type: object
+    
+    - id: load
+      type: file_io
+      config:
+        operation: write
+        path: "./output.json"
+      inputs:
+        - from: transform.result
+      outputs:
+        - name: path
+          type: string
+  
+  edges:
+    - from: extract
+      to: validate
+    - from: validate
+      to: transform
+    - from: transform
+      to: load

@@ -1,0 +1,496 @@
+[
+  {
+    "fault": "schema_drift_01",
+    "category": "Schema Drift",
+    "expected_error": "KeyError",
+    "detected": true,
+    "detected_error_type": "KeyError",
+    "status": "success",
+    "pipeline_time_s": 1.772,
+    "stderr_length": 1422
+  },
+  {
+    "fault": "schema_drift_02",
+    "category": "Schema Drift",
+    "expected_error": "KeyError",
+    "detected": true,
+    "detected_error_type": "KeyError",
+    "status": "success",
+    "pipeline_time_s": 0.045,
+    "stderr_length": 243
+  },
+  {
+    "fault": "schema_drift_03",
+    "category": "Schema Drift",
+    "expected_error": "KeyError",
+    "detected": true,
+    "detected_error_type": "KeyError",
+    "status": "success",
+    "pipeline_time_s": 0.027,
+    "stderr_length": 240
+  },
+  {
+    "fault": "schema_drift_04",
+    "category": "Schema Drift",
+    "expected_error": "KeyError",
+    "detected": true,
+    "detected_error_type": "KeyError",
+    "status": "success",
+    "pipeline_time_s": 0.349,
+    "stderr_length": 1409
+  },
+  {
+    "fault": "schema_drift_05",
+    "category": "Schema Drift",
+    "expected_error": "KeyError",
+    "detected": true,
+    "detected_error_type": "KeyError",
+    "status": "success",
+    "pipeline_time_s": 0.324,
+    "stderr_length": 1396
+  },
+  {
+    "fault": "null_data_01",
+    "category": "Null/Missing Data",
+    "expected_error": "AssertionError",
+    "detected": true,
+    "detected_error_type": "AssertionError",
+    "status": "success",
+    "pipeline_time_s": 0.311,
+    "stderr_length": 302
+  },
+  {
+    "fault": "null_data_02",
+    "category": "Null/Missing Data",
+    "expected_error": "TypeError",
+    "detected": true,
+    "detected_error_type": "TypeError",
+    "status": "success",
+    "pipeline_time_s": 0.039,
+    "stderr_length": 320
+  },
+  {
+    "fault": "null_data_03",
+    "category": "Null/Missing Data",
+    "expected_error": "IndexError",
+    "detected": true,
+    "detected_error_type": "IndexError",
+    "status": "success",
+    "pipeline_time_s": 0.316,
+    "stderr_length": 942
+  },
+  {
+    "fault": "null_data_04",
+    "category": "Null/Missing Data",
+    "expected_error": "KeyError",
+    "detected": true,
+    "detected_error_type": "KeyError",
+    "status": "success",
+    "pipeline_time_s": 0.038,
+    "stderr_length": 234
+  },
+  {
+    "fault": "null_data_05",
+    "category": "Null/Missing Data",
+    "expected_error": "AssertionError",
+    "detected": true,
+    "detected_error_type": "AssertionError",
+    "status": "success",
+    "pipeline_time_s": 0.311,
+    "stderr_length": 332
+  },
+  {
+    "fault": "encoding_01",
+    "category": "Encoding Error",
+    "expected_error": "UnicodeDecodeError",
+    "detected": true,
+    "detected_error_type": "UnicodeDecodeError",
+    "status": "success",
+    "pipeline_time_s": 0.031,
+    "stderr_length": 349
+  },
+  {
+    "fault": "encoding_02",
+    "category": "Encoding Error",
+    "expected_error": "KeyError",
+    "detected": false,
+    "detected_error_type": null,
+    "status": "pipeline_succeeded"
+  },
+  {
+    "fault": "encoding_03",
+    "category": "Encoding Error",
+    "expected_error": "UnicodeDecodeError",
+    "detected": true,
+    "detected_error_type": "UnicodeDecodeError",
+    "status": "success",
+    "pipeline_time_s": 0.046,
+    "stderr_length": 343
+  },
+  {
+    "fault": "encoding_04",
+    "category": "Encoding Error",
+    "expected_error": "UnicodeDecodeError",
+    "detected": true,
+    "detected_error_type": "UnicodeDecodeError",
+    "status": "success",
+    "pipeline_time_s": 0.024,
+    "stderr_length": 351
+  },
+  {
+    "fault": "encoding_05",
+    "category": "Encoding Error",
+    "expected_error": "AssertionError",
+    "detected": false,
+    "detected_error_type": null,
+    "status": "pipeline_succeeded"
+  },
+  {
+    "fault": "connection_01",
+    "category": "Connection/Timeout",
+    "expected_error": "URLError",
+    "detected": true,
+    "detected_error_type": "TimeoutError",
+    "status": "success",
+    "pipeline_time_s": 2.077,
+    "stderr_length": 3230
+  },
+  {
+    "fault": "connection_02",
+    "category": "Connection/Timeout",
+    "expected_error": "ConnectionRefusedError",
+    "detected": true,
+    "detected_error_type": "ConnectionRefusedError",
+    "status": "success",
+    "pipeline_time_s": 0.033,
+    "stderr_length": 645
+  },
+  {
+    "fault": "connection_03",
+    "category": "Connection/Timeout",
+    "expected_error": "OperationalError",
+    "detected": true,
+    "detected_error_type": "OperationalError",
+    "status": "success",
+    "pipeline_time_s": 0.029,
+    "stderr_length": 313
+  },
+  {
+    "fault": "connection_04",
+    "category": "Connection/Timeout",
+    "expected_error": "URLError",
+    "detected": true,
+    "detected_error_type": "URLError",
+    "status": "success",
+    "pipeline_time_s": 0.061,
+    "stderr_length": 3570
+  },
+  {
+    "fault": "connection_05",
+    "category": "Connection/Timeout",
+    "expected_error": "TimeoutError",
+    "detected": true,
+    "detected_error_type": "TimeoutError",
+    "status": "success",
+    "pipeline_time_s": 1.034,
+    "stderr_length": 225
+  },
+  {
+    "fault": "type_mismatch_01",
+    "category": "Type Mismatch",
+    "expected_error": "ValueError",
+    "detected": true,
+    "detected_error_type": "IntCastingNaNError",
+    "status": "success",
+    "pipeline_time_s": 0.397,
+    "stderr_length": 2482
+  },
+  {
+    "fault": "type_mismatch_02",
+    "category": "Type Mismatch",
+    "expected_error": "TypeError",
+    "detected": true,
+    "detected_error_type": "TypeError",
+    "status": "success",
+    "pipeline_time_s": 0.045,
+    "stderr_length": 332
+  },
+  {
+    "fault": "type_mismatch_03",
+    "category": "Type Mismatch",
+    "expected_error": "TypeError",
+    "detected": true,
+    "detected_error_type": "TypeError",
+    "status": "success",
+    "pipeline_time_s": 0.024,
+    "stderr_length": 282
+  },
+  {
+    "fault": "type_mismatch_04",
+    "category": "Type Mismatch",
+    "expected_error": "AssertionError",
+    "detected": true,
+    "detected_error_type": "AssertionError",
+    "status": "success",
+    "pipeline_time_s": 0.024,
+    "stderr_length": 313
+  },
+  {
+    "fault": "type_mismatch_05",
+    "category": "Type Mismatch",
+    "expected_error": "ValueError",
+    "detected": true,
+    "detected_error_type": "ValueError",
+    "status": "success",
+    "pipeline_time_s": 0.315,
+    "stderr_length": 1933
+  },
+  {
+    "fault": "file_path_01",
+    "category": "File/Path Error",
+    "expected_error": "FileNotFoundError",
+    "detected": true,
+    "detected_error_type": "FileNotFoundError",
+    "status": "success",
+    "pipeline_time_s": 0.037,
+    "stderr_length": 331
+  },
+  {
+    "fault": "file_path_02",
+    "category": "File/Path Error",
+    "expected_error": "FileNotFoundError",
+    "detected": true,
+    "detected_error_type": "FileNotFoundError",
+    "status": "success",
+    "pipeline_time_s": 0.02,
+    "stderr_length": 292
+  },
+  {
+    "fault": "file_path_03",
+    "category": "File/Path Error",
+    "expected_error": "IsADirectoryError",
+    "detected": true,
+    "detected_error_type": "IsADirectoryError",
+    "status": "success",
+    "pipeline_time_s": 0.022,
+    "stderr_length": 291
+  },
+  {
+    "fault": "file_path_04",
+    "category": "File/Path Error",
+    "expected_error": "FileNotFoundError",
+    "detected": true,
+    "detected_error_type": "FileNotFoundError",
+    "status": "success",
+    "pipeline_time_s": 0.022,
+    "stderr_length": 328
+  },
+  {
+    "fault": "file_path_05",
+    "category": "File/Path Error",
+    "expected_error": "FileNotFoundError",
+    "detected": true,
+    "detected_error_type": "FileNotFoundError",
+    "status": "success",
+    "pipeline_time_s": 0.023,
+    "stderr_length": 353
+  },
+  {
+    "fault": "resource_01",
+    "category": "Resource Exhaustion",
+    "expected_error": "AssertionError",
+    "detected": true,
+    "detected_error_type": "AssertionError",
+    "status": "success",
+    "pipeline_time_s": 0.138,
+    "stderr_length": 295
+  },
+  {
+    "fault": "resource_02",
+    "category": "Resource Exhaustion",
+    "expected_error": "RecursionError",
+    "detected": true,
+    "detected_error_type": "RecursionError",
+    "status": "success",
+    "pipeline_time_s": 0.026,
+    "stderr_length": 818
+  },
+  {
+    "fault": "resource_03",
+    "category": "Resource Exhaustion",
+    "expected_error": "AssertionError",
+    "detected": true,
+    "detected_error_type": "AssertionError",
+    "status": "success",
+    "pipeline_time_s": 0.718,
+    "stderr_length": 279
+  },
+  {
+    "fault": "resource_04",
+    "category": "Resource Exhaustion",
+    "expected_error": "AssertionError",
+    "detected": true,
+    "detected_error_type": "AssertionError",
+    "status": "success",
+    "pipeline_time_s": 0.054,
+    "stderr_length": 325
+  },
+  {
+    "fault": "resource_05",
+    "category": "Resource Exhaustion",
+    "expected_error": "RecursionError",
+    "detected": true,
+    "detected_error_type": "RecursionError",
+    "status": "success",
+    "pipeline_time_s": 0.025,
+    "stderr_length": 826
+  },
+  {
+    "fault": "dependency_01",
+    "category": "Dependency Issue",
+    "expected_error": "ModuleNotFoundError",
+    "detected": true,
+    "detected_error_type": "ModuleNotFoundError",
+    "status": "success",
+    "pipeline_time_s": 0.025,
+    "stderr_length": 256
+  },
+  {
+    "fault": "dependency_02",
+    "category": "Dependency Issue",
+    "expected_error": "ImportError",
+    "detected": true,
+    "detected_error_type": "ImportError",
+    "status": "success",
+    "pipeline_time_s": 0.023,
+    "stderr_length": 367
+  },
+  {
+    "fault": "dependency_03",
+    "category": "Dependency Issue",
+    "expected_error": "ModuleNotFoundError",
+    "detected": true,
+    "detected_error_type": "ModuleNotFoundError",
+    "status": "success",
+    "pipeline_time_s": 0.024,
+    "stderr_length": 228
+  },
+  {
+    "fault": "dependency_04",
+    "category": "Dependency Issue",
+    "expected_error": "AttributeError",
+    "detected": true,
+    "detected_error_type": "AttributeError",
+    "status": "success",
+    "pipeline_time_s": 0.023,
+    "stderr_length": 311
+  },
+  {
+    "fault": "dependency_05",
+    "category": "Dependency Issue",
+    "expected_error": "ImportError",
+    "detected": true,
+    "detected_error_type": "ImportError",
+    "status": "success",
+    "pipeline_time_s": 0.027,
+    "stderr_length": 748
+  },
+  {
+    "fault": "config_error_01",
+    "category": "Configuration Error",
+    "expected_error": "KeyError",
+    "detected": true,
+    "detected_error_type": "KeyError",
+    "status": "success",
+    "pipeline_time_s": 0.077,
+    "stderr_length": 262
+  },
+  {
+    "fault": "config_error_02",
+    "category": "Configuration Error",
+    "expected_error": "YAMLError",
+    "detected": true,
+    "detected_error_type": "ParserError",
+    "status": "success",
+    "pipeline_time_s": 0.038,
+    "stderr_length": 3389
+  },
+  {
+    "fault": "config_error_03",
+    "category": "Configuration Error",
+    "expected_error": "KeyError",
+    "detected": true,
+    "detected_error_type": "KeyError",
+    "status": "success",
+    "pipeline_time_s": 0.024,
+    "stderr_length": 345
+  },
+  {
+    "fault": "config_error_04",
+    "category": "Configuration Error",
+    "expected_error": "ValueError",
+    "detected": true,
+    "detected_error_type": "ValueError",
+    "status": "success",
+    "pipeline_time_s": 0.031,
+    "stderr_length": 323
+  },
+  {
+    "fault": "config_error_05",
+    "category": "Configuration Error",
+    "expected_error": "JSONDecodeError",
+    "detected": true,
+    "detected_error_type": "JSONDecodeError",
+    "status": "success",
+    "pipeline_time_s": 0.028,
+    "stderr_length": 1171
+  },
+  {
+    "fault": "logic_error_01",
+    "category": "Logic/Assertion Error",
+    "expected_error": "IndexError",
+    "detected": true,
+    "detected_error_type": "IndexError",
+    "status": "success",
+    "pipeline_time_s": 0.023,
+    "stderr_length": 280
+  },
+  {
+    "fault": "logic_error_02",
+    "category": "Logic/Assertion Error",
+    "expected_error": "ZeroDivisionError",
+    "detected": true,
+    "detected_error_type": "ZeroDivisionError",
+    "status": "success",
+    "pipeline_time_s": 0.024,
+    "stderr_length": 283
+  },
+  {
+    "fault": "logic_error_03",
+    "category": "Logic/Assertion Error",
+    "expected_error": "TypeError",
+    "detected": true,
+    "detected_error_type": "TypeError",
+    "status": "success",
+    "pipeline_time_s": 0.025,
+    "stderr_length": 287
+  },
+  {
+    "fault": "logic_error_04",
+    "category": "Logic/Assertion Error",
+    "expected_error": "AssertionError",
+    "detected": true,
+    "detected_error_type": "AssertionError",
+    "status": "success",
+    "pipeline_time_s": 0.316,
+    "stderr_length": 305
+  },
+  {
+    "fault": "logic_error_05",
+    "category": "Logic/Assertion Error",
+    "expected_error": "timeout/hang",
+    "detected": false,
+    "detected_error_type": null,
+    "status": "skipped_infinite_loop"
+  }
+]

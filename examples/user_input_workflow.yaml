@@ -1,0 +1,50 @@
+workflow:
+  name: user-input-example
+  description: Fetch any GitHub user's profile using workflow inputs
+
+  inputs:
+    - name: username
+      type: string
+      description: GitHub username to look up
+    - name: output_file
+      type: string
+      description: Where to save the result
+      default: ./github_profile.json
+
+  nodes:
+    - id: fetch_user
+      type: http_request
+      config:
+        url: "https://api.github.com/users/{{inputs.username}}"
+        method: GET
+      outputs:
+        - name: data
+          type: object
+
+    - id: extract_info
+      type: transform
+      config:
+        operation: extract
+        fields: ["data.name", "data.bio", "data.public_repos", "data.followers"]
+      inputs:
+        - from: fetch_user.data
+      outputs:
+        - name: result
+          type: object
+
+    - id: save
+      type: file_io
+      config:
+        operation: write
+        path: "{{inputs.output_file}}"
+      inputs:
+        - from: extract_info.result
+      outputs:
+        - name: path
+          type: string
+
+  edges:
+    - from: fetch_user
+      to: extract_info
+    - from: extract_info
+      to: save

@@ -1,0 +1,40 @@
+workflow:
+  name: data-transform-pipeline
+  description: Fetch JSON data, query with json_path, regex extract, and aggregate
+
+  nodes:
+    - id: fetch
+      type: http_request
+      config:
+        url: "https://jsonplaceholder.typicode.com/users"
+        method: GET
+
+    - id: get_emails
+      type: json_path
+      config:
+        path: data
+      inputs:
+        - from: fetch.data
+
+    - id: to_csv
+      type: csv_processor
+      config:
+        operation: to_csv
+      inputs:
+        - from: get_emails.result
+
+    - id: save
+      type: file_io
+      config:
+        operation: write
+        path: ./users.csv
+      inputs:
+        - from: to_csv.csv
+
+  edges:
+    - from: fetch
+      to: get_emails
+    - from: get_emails
+      to: to_csv
+    - from: to_csv
+      to: save

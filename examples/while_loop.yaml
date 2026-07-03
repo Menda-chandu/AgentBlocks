@@ -1,0 +1,28 @@
+workflow:
+  name: while-loop-example
+  description: >
+    Demonstrate while-loop iteration. Counts from 0 to 4 inclusive, stopping
+    when the body's output equals "4".
+
+    The loop publishes `index` per iteration, the body emits it as a string
+    via the template node, and the while condition reads `emit.result` and
+    compares against "4" with `less_than`.
+
+  nodes:
+    - id: loop
+      type: loop
+      config:
+        loop_type: while
+        max_iterations: 10           # safety bound — never run more than this
+        condition_type: less_than    # keep going while emit.result < value
+        field: emit.result           # read from the body's most recent output
+        value: "4"
+
+    - id: emit
+      type: template
+      config:
+        template: "{{ loop.index }}"
+
+  edges:
+    - from: loop
+      to: emit

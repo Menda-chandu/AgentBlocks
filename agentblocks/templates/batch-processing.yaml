@@ -1,0 +1,40 @@
+workflow:
+  name: batch-processing
+  description: Process multiple items in parallel
+  
+  nodes:
+    - id: get_items
+      type: http_request
+      config:
+        url: "https://api.example.com/items"
+        method: GET
+      outputs:
+        - name: data
+          type: array
+    
+    - id: iterate_items
+      type: loop
+      config:
+        loop_type: foreach
+      inputs:
+        - from: get_items.data
+      outputs:
+        - name: results
+          type: array
+    
+    - id: save_results
+      type: file_io
+      config:
+        operation: write
+        path: "./batch_results.json"
+      inputs:
+        - from: iterate_items.results
+      outputs:
+        - name: path
+          type: string
+  
+  edges:
+    - from: get_items
+      to: iterate_items
+    - from: iterate_items
+      to: save_results

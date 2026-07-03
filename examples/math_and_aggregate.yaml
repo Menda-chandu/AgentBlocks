@@ -1,0 +1,33 @@
+workflow:
+  name: math-and-aggregate
+  description: Generate numbers, do math, sort and deduplicate
+
+  nodes:
+    - id: generate
+      type: loop
+      config:
+        loop_type: range
+        start: 1
+        end: 6
+        step: 1
+
+    - id: square
+      type: math
+      config:
+        operation: multiply
+        a: "{{generate.item}}"
+        b: "{{generate.item}}"
+
+    - id: collect
+      type: aggregate
+      config:
+        operation: sort
+        reverse: true
+      inputs:
+        - from: square.result
+
+  edges:
+    - from: generate
+      to: square
+    - from: square
+      to: collect

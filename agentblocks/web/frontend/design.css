@@ -1,0 +1,528 @@
+/* =================================================================
+   AgentBlocks — design.css
+   Single source of truth for tokens + primitives.
+   Warm-dark editorial: IBM Plex family, vermillion accent, no gradients.
+   ================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+/* ─── Tokens ────────────────────────────────────────────────────── */
+:root {
+  /* Ink layers — neutral cool black, true monochrome */
+  --ink-deep: #000000;
+  --ink-1:    #0A0A0A;
+  --ink-2:    #141414;
+  --ink-3:    #1F1F1F;
+
+  /* Paper / text — clean neutral white */
+  --paper:      #FFFFFF;
+  --text:       #F5F5F5;
+  --text-mute:  #A0A0A0;
+  --text-faint: #6A6A6A;
+
+  /* Hairline rules */
+  --rule:       #2A2A2A;
+  --rule-soft:  #1A1A1A;
+
+  /* Accent — high-contrast white on black */
+  --accent:       #FFFFFF;
+  --accent-soft:  #1F1F1F;        /* tinted background */
+  --accent-ink:   #000000;        /* foreground on accent */
+
+  /* Status — muted, non-festive (kept for readability) */
+  --success: #7FA86B;
+  --warn:    #D9A24F;
+  --danger:  #C45A4F;
+
+  /* Per-category hues — muted, work on black */
+  --cat-network: #5A8AB8;   /* steel blue */
+  --cat-ai:      #9080B8;   /* cool lavender */
+  --cat-data:    #6AA686;   /* sage */
+  --cat-flow:    #B87095;   /* dusty rose */
+  --cat-system:  #8A8A8A;   /* graphite */
+
+  /* Radii — cut-paper editorial */
+  --r-sm: 4px;   /* buttons, inputs */
+  --r-md: 8px;   /* cards */
+
+  /* Motion */
+  --ease-pop: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 150ms;
+  --t-med:  240ms;
+
+  /* Shadow — used sparingly. Modal only. */
+  --shadow-modal: 0 24px 64px rgba(0,0,0,.55), 0 0 0 1px rgba(58,55,47,.6);
+
+  /* Type ramp */
+  --t-hero:  700 36px/1.05 'IBM Plex Sans', sans-serif;
+  --t-h1:    600 24px/1.15 'IBM Plex Sans', sans-serif;
+  --t-h2:    600 18px/1.20 'IBM Plex Sans', sans-serif;
+  --t-h3:    600 14px/1.40 'IBM Plex Sans', sans-serif;
+  --t-body:  400 13.5px/1.55 'IBM Plex Sans', sans-serif;
+  --t-meta:  500 11px/1.40 'IBM Plex Mono', monospace;
+  --t-code:  400 12.5px/1.55 'IBM Plex Mono', monospace;
+
+  /* ─── Legacy aliases ────────────────────────────────────
+     Existing index.html / editor.css use the older token names.
+     Aliasing them onto the new palette lets the rewrite happen
+     incrementally without breaking the live UI. */
+  --bg-canvas:  var(--ink-deep);
+  --bg-app:     var(--ink-1);
+  --surface-1:  var(--ink-2);
+  --surface-2:  var(--ink-3);
+  --line-1:     var(--rule-soft);
+  --line-2:     var(--rule);
+  --text-2:     var(--text-mute);
+  --text-3:     var(--text-faint);
+  --text-4:     #4E483E;
+  --accent-2:   var(--accent);            /* collapse the old "secondary" */
+  --grad:       var(--accent);            /* gradients become the solid accent */
+  --grad-soft:  var(--accent-soft);
+  --green:      var(--success);
+  --red:        var(--danger);
+  --amber:      var(--warn);
+  --r-lg:       12px;
+  --shadow-1:   none;
+  --shadow-2:   var(--shadow-modal);
+  --shadow-glow: 0 0 0 1px var(--accent);
+}
+
+/* ─── Reset + base ─────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font: var(--t-body);
+  background: var(--ink-1);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "ss02", "kern";
+}
+a { color: inherit; text-decoration: none; transition: color var(--t-fast); }
+a:hover { color: var(--text); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+input, textarea, select { font: inherit; color: inherit; }
+code, kbd, pre, samp { font: var(--t-code); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+/* ─── Typography helpers ───────────────────────────────────────── */
+.ab-hero { font: var(--t-hero); letter-spacing: -0.02em; color: var(--text); }
+.ab-h1   { font: var(--t-h1);   letter-spacing: -0.01em; color: var(--text); }
+.ab-h2   { font: var(--t-h2);   color: var(--text); }
+.ab-h3   { font: var(--t-h3);   color: var(--text); }
+.ab-lead { font-family: 'IBM Plex Sans'; font-size: 16px; line-height: 1.55; color: var(--text-mute); font-weight: 400; }
+.ab-meta {
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-faint);
+}
+.ab-code { font: var(--t-code); }
+.ab-italic-aside { font-family: 'IBM Plex Sans'; color: var(--text-mute); }
+
+/* ─── Layout utilities ─────────────────────────────────────────── */
+.ab-stack-4   > * + * { margin-top: 4px; }
+.ab-stack-8   > * + * { margin-top: 8px; }
+.ab-stack-12  > * + * { margin-top: 12px; }
+.ab-stack-16  > * + * { margin-top: 16px; }
+.ab-stack-24  > * + * { margin-top: 24px; }
+.ab-stack-32  > * + * { margin-top: 32px; }
+
+.ab-cluster-4  { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ab-cluster-8  { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ab-cluster-12 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ab-cluster-16 { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+
+.ab-row { display: flex; align-items: center; gap: 8px; }
+.ab-grow { flex: 1; min-width: 0; }
+.ab-spacer { flex: 1; }
+
+.ab-page {
+  padding: clamp(32px, 5vw, 56px) clamp(24px, 6vw, 80px);
+  max-width: 1280px;
+}
+.ab-page-narrow { max-width: 880px; }
+
+/* ─── Hairline rule ────────────────────────────────────────────── */
+.ab-rule { border: 0; border-top: 1px solid var(--rule); margin: 24px 0; }
+.ab-rule-soft { border: 0; border-top: 1px solid var(--rule-soft); margin: 16px 0; }
+
+/* ─── Card primitive ───────────────────────────────────────────── */
+.ab-card {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+.ab-card.is-clickable { cursor: pointer; }
+.ab-card.is-clickable:hover { background: var(--ink-3); border-color: var(--rule); }
+.ab-card.is-selected { border-color: var(--accent); }
+.ab-card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rule-soft);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ab-card-body { padding: 20px; }
+.ab-card-body-tight { padding: 14px 16px; }
+.ab-card-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--rule-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ab-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+/* ─── Form primitives ──────────────────────────────────────────── */
+.ab-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.ab-field:last-child { margin-bottom: 0; }
+.ab-label {
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-faint);
+}
+.ab-label.is-required { padding-bottom: 3px; border-bottom: 1px solid var(--accent); align-self: start; }
+.ab-hint {
+  font-family: 'IBM Plex Sans';
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-mute);
+}
+.ab-hint code {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-size: 11.5px;
+  background: var(--ink-deep);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--rule-soft);
+  color: var(--text);
+}
+
+.ab-input,
+.ab-textarea,
+.ab-select {
+  background: var(--ink-deep);
+  border: 1px solid var(--rule);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  font: var(--t-body);
+  width: 100%;
+  outline: 0;
+  transition: border-color var(--t-fast), background var(--t-fast);
+}
+.ab-input:hover, .ab-textarea:hover, .ab-select:hover { border-color: var(--rule); }
+.ab-input:focus, .ab-textarea:focus, .ab-select:focus {
+  border-color: var(--accent);
+  background: var(--ink-1);
+}
+.ab-input::placeholder, .ab-textarea::placeholder {
+  color: var(--text-faint);
+}
+.ab-textarea {
+  font: var(--t-code);
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.6;
+}
+.ab-input.is-mono { font: var(--t-code); }
+
+.ab-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none'><path d='M1 1l5 5 5-5' stroke='%23A89B86' stroke-width='1.5' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 10px 6px;
+  cursor: pointer;
+}
+
+.ab-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--t-body);
+  color: var(--text-mute);
+  cursor: pointer;
+  user-select: none;
+}
+.ab-toggle input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--ink-deep);
+  position: relative;
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+  flex-shrink: 0;
+}
+.ab-toggle input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.ab-toggle input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 3px; top: 0px;
+  width: 4px; height: 8px;
+  border: solid var(--accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* ─── Button system ────────────────────────────────────────────── */
+.ab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  font: 500 13px/1 'IBM Plex Sans', sans-serif;
+  border: 1px solid var(--rule);
+  background: var(--ink-2);
+  color: var(--text);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ab-btn:hover { background: var(--ink-3); border-color: var(--rule); color: var(--text); }
+.ab-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ab-btn.is-sm { padding: 5px 10px; font-size: 12px; }
+.ab-btn.is-block { width: 100%; justify-content: center; }
+
+.ab-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.ab-btn--primary:hover {
+  background: #E0E0E0;
+  border-color: #E0E0E0;
+  color: var(--accent-ink);
+}
+
+.ab-btn--ghost {
+  background: transparent;
+  border-color: var(--rule);
+  color: var(--text-mute);
+}
+.ab-btn--ghost:hover { background: var(--ink-2); color: var(--text); border-color: var(--rule); }
+
+.ab-btn--danger {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.ab-btn--danger:hover { background: rgba(181,69,59,.12); color: var(--danger); border-color: var(--danger); }
+
+.ab-btn--link {
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  color: var(--text-mute);
+  font-weight: 500;
+}
+.ab-btn--link:hover { color: var(--accent); }
+
+.ab-btn--assist {
+  background: var(--ink-2);
+  border-color: var(--rule);
+  color: var(--text);
+  position: relative;
+  overflow: hidden;
+}
+.ab-btn--assist::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.04) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: ab-shimmer 4s linear infinite;
+  pointer-events: none;
+}
+@keyframes ab-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ─── Atoms ────────────────────────────────────────────────────── */
+.ab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: var(--ink-deep);
+  border: 1px solid var(--rule-soft);
+  color: var(--text-mute);
+}
+.ab-badge {
+  display: inline-block;
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: var(--ink-3);
+  color: var(--text-mute);
+}
+.ab-chip {
+  display: inline-block;
+  font: var(--t-code);
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--ink-deep);
+  border: 1px solid var(--rule-soft);
+  color: var(--text-mute);
+}
+.ab-chip.is-clickable { cursor: pointer; }
+.ab-chip.is-clickable:hover { color: var(--accent); border-color: var(--accent); }
+.ab-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.ab-divider {
+  display: inline-block;
+  width: 1px;
+  height: 16px;
+  background: var(--rule);
+  margin: 0 4px;
+}
+
+/* ─── Status — monospace small caps with a leading color square ── */
+.ab-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: var(--t-meta);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.ab-status::before {
+  content: '';
+  width: 7px; height: 7px;
+  background: currentColor;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+.ab-status.is-success { color: var(--success); }
+.ab-status.is-failed  { color: var(--danger); }
+.ab-status.is-running { color: var(--accent); }
+.ab-status.is-skipped { color: var(--text-faint); }
+
+/* ─── Modal ────────────────────────────────────────────────────── */
+.ab-modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: ab-fade-in 180ms ease-out;
+}
+.ab-modal-card {
+  background: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-modal);
+  width: min(880px, 92vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: ab-pop-in var(--t-med) var(--ease-pop);
+}
+@keyframes ab-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ab-pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+
+/* ─── Dotted leaders (for table-of-contents-style metadata rows) ─ */
+.ab-leader {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.ab-leader::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px dotted var(--rule);
+  transform: translateY(-3px);
+}
+.ab-leader > .v {
+  font: var(--t-code);
+  color: var(--text-mute);
+  white-space: nowrap;
+}
+
+/* ─── Empty state ──────────────────────────────────────────────── */
+.ab-empty {
+  padding: 48px 24px;
+  text-align: center;
+  font-family: 'IBM Plex Sans';
+  font-size: 14px;
+  color: var(--text-mute);
+  border: 1px dashed var(--rule);
+  border-radius: var(--r-md);
+  background: transparent;
+}
+
+/* ─── Page-load reveal (used on the dashboard) ─────────────────── */
+.ab-reveal { opacity: 0; transform: translateY(8px); animation: ab-reveal-in 320ms var(--ease-pop) forwards; }
+.ab-reveal[data-delay="80"]  { animation-delay:  80ms; }
+.ab-reveal[data-delay="160"] { animation-delay: 160ms; }
+.ab-reveal[data-delay="220"] { animation-delay: 220ms; }
+.ab-reveal[data-delay="280"] { animation-delay: 280ms; }
+.ab-reveal[data-delay="340"] { animation-delay: 340ms; }
+@keyframes ab-reveal-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── Scrollbar ────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); border: 2px solid transparent; background-clip: padding-box; }
+
+/* ─── Subtle SVG noise grain on app shell ──────────────────────── */
+.ab-grain {
+  position: relative;
+}
+.ab-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.6'/></svg>");
+}

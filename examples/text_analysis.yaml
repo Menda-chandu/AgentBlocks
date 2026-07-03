@@ -1,0 +1,46 @@
+workflow:
+  name: text-analysis-pipeline
+  description: Scrape a webpage, process text, and get word stats
+
+  inputs:
+    - name: url
+      type: string
+      description: URL to scrape
+      default: https://example.com
+
+  nodes:
+    - id: scrape
+      type: web_scraper
+      config:
+        url: "{{inputs.url}}"
+        extract: text
+
+    - id: lowercase
+      type: text_processor
+      config:
+        operation: lower
+      inputs:
+        - from: scrape.text
+
+    - id: word_count
+      type: text_processor
+      config:
+        operation: word_count
+      inputs:
+        - from: lowercase.result
+
+    - id: save
+      type: file_io
+      config:
+        operation: write
+        path: ./text_analysis.json
+      inputs:
+        - from: word_count
+
+  edges:
+    - from: scrape
+      to: lowercase
+    - from: lowercase
+      to: word_count
+    - from: word_count
+      to: save

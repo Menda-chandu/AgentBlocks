@@ -1,0 +1,41 @@
+workflow:
+  name: github-user-analysis
+  description: Fetch GitHub user data and analyze with LLM
+  
+  nodes:
+    - id: fetch_user
+      type: http_request
+      config:
+        url: "https://api.github.com/users/torvalds"
+        method: GET
+      outputs:
+        - name: data
+          type: object
+    
+    - id: extract_info
+      type: transform
+      config:
+        operation: extract
+        fields: ["data.name", "data.bio", "data.public_repos", "data.followers"]
+      inputs:
+        - from: fetch_user.data
+      outputs:
+        - name: result
+          type: object
+    
+    - id: save_data
+      type: file_io
+      config:
+        operation: write
+        path: "./github_user.json"
+      inputs:
+        - from: extract_info.result
+      outputs:
+        - name: path
+          type: string
+  
+  edges:
+    - from: fetch_user
+      to: extract_info
+    - from: extract_info
+      to: save_data

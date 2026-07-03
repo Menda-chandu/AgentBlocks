@@ -1,0 +1,48 @@
+workflow:
+  name: self-healing-etl
+  description: >
+    ETL pipeline that auto-heals on failure. The shell_command node runs a
+    script; if it exits with a non-zero code, the self_heal node diagnoses
+    the root cause and applies a fix, then a template node reports the outcome.
+
+  inputs:
+    - name: script
+      type: string
+      description: Path to the ETL script to run
+      default: "examples/fixtures/pipeline.py"
+
+  nodes:
+    - id: run_etl
+      type: shell_command
+      config:
+        command: "python {{inputs.script}}"
+
+    - id: heal_if_failed
+      type: self_heal
+      config:
+        # diagnose_only: false  → also attempt repair (default)
+        # auto_accept: true     → non-interactive, no prompts (default)
+        language_hint: python
+      inputs:
+        - from: run_etl.stdout
+        - from: run_etl.stderr
+        - from: run_etl.exit_code
+
+    - id: report
+      type: template
+      config:
+        template: |
+          ETL result:
+            fixed:          {{heal_if_failed.fixed}}
+            fault category: {{heal_if_failed.fault_category}}
+            session id:     {{heal_if_failed.session_id}}
+      inputs:
+        - from: heal_if_failed.fixed
+        - from: heal_if_failed.fault_category
+        - from: heal_if_failed.session_id
+
+  edges:
+    - from: run_etl
+      to: heal_if_failed
+    - from: heal_if_failed
+      to: report

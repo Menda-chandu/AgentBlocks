@@ -1,0 +1,18 @@
+provider: ollama
+model: llama3.1:8b
+timeout: 120
+ollama_base_url: http://localhost:11434
+
+monitor:
+  auto_detect: true
+  sensitivity: medium
+
+diagnostician:
+  max_investigation_steps: 15
+  default_access_scope: recursive
+  show_investigation_live: true
+
+repair:
+  max_retry_attempts: 2
+  auto_verify: true
+  create_backups: true

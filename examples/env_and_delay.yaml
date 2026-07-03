@@ -1,0 +1,39 @@
+workflow:
+  name: env-and-delay
+  description: Read env vars, delay, then log system info
+
+  nodes:
+    - id: read_env
+      type: env_var
+      config:
+        names:
+          - HOME
+          - USER
+          - SHELL
+
+    - id: pause
+      type: delay
+      config:
+        seconds: 1
+
+    - id: sys_info
+      type: shell_command
+      config:
+        command: "uname -a"
+
+    - id: save
+      type: file_io
+      config:
+        operation: write
+        path: ./system_info.json
+      inputs:
+        - from: read_env
+        - from: sys_info.stdout
+
+  edges:
+    - from: read_env
+      to: pause
+    - from: pause
+      to: sys_info
+    - from: sys_info
+      to: save

@@ -1,0 +1,32 @@
+workflow:
+  name: loop-example
+  description: Loop over a range and fetch GitHub user IDs
+
+  nodes:
+    - id: generate_ids
+      type: loop
+      config:
+        loop_type: range
+        start: 1
+        end: 4
+        step: 1
+
+    - id: fetch_user
+      type: http_request
+      config:
+        url: "https://api.github.com/user/{{generate_ids.item}}"
+        method: GET
+
+    - id: save_result
+      type: file_io
+      config:
+        operation: write
+        path: "./loop_user_{{generate_ids.index}}.json"
+      inputs:
+        - from: fetch_user.data
+
+  edges:
+    - from: generate_ids
+      to: fetch_user
+    - from: fetch_user
+      to: save_result
